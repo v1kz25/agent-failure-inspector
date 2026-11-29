@@ -1,0 +1,5 @@
+{"type":"thread.started","thread_id":"fixture-codex-ok"}
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"item_1","type":"command_execution","command":"fixture-check C:\\Users\\PersonaFicticia\\demo.txt","status":"in_progress","aggregated_output":"","exit_code":null}}
+{"type":"item.completed","item":{"id":"item_1","type":"command_execution","command":"fixture-check C:\\Users\\PersonaFicticia\\demo.txt","status":"completed","aggregated_output":"fixture OK","exit_code":0}}
+{"type":"turn.completed","usage":{"input_tokens":5,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":2,"reasoning_output_tokens":0}}

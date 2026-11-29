@@ -2,7 +2,7 @@
 
 ## Estado
 
-No se ha creado código ni hay comandos específicos de compilación verificados. No inventar instrucciones de ejecución hasta completar el spike/setup.
+El [spike de formatos de trazas](TRACE-FORMATS-SPIKE.md) contiene una prueba de concepto aislada. Los comandos de compilación de la aplicación se definirán en su issue de inicialización.
 
 ## Entorno propuesto
 
@@ -21,7 +21,7 @@ No se ha creado código ni hay comandos específicos de compilación verificados
 
 ## Tests y comandos
 
-Pendiente del issue de inicialización. No se supone instalado ningún SDK ni versión concreta.
+Desde la raíz del repositorio, `node --test spikes/issue-1/trace-poc.test.mjs` comprueba los fixtures sintéticos del spike. Se verificó con Node.js `26.13.1` en Windows 11, sin paquetes externos. Los tests del núcleo quedan para su issue de inicialización.
 
 ## Gitflow
 
