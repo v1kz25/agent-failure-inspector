@@ -21,7 +21,7 @@ El [spike de formatos de trazas](TRACE-FORMATS-SPIKE.md) contiene una prueba de 
 
 ## Tests y comandos
 
-Desde la raíz del repositorio, `node --test spikes/issue-1/trace-poc.test.mjs` comprueba los fixtures sintéticos del spike. Se verificó con Node.js `26.13.1` en Windows 11, sin paquetes externos. Los tests del núcleo quedan para su issue de inicialización.
+Desde la raíz del repositorio, `node --test spikes/issue-1/trace-poc.test.mjs spikes/issue-2/divergence.test.mjs` ejecuta las pruebas sintéticas de los spikes de formatos y del [modelo de divergencia](../spikes/issue-2/README.md). Se verificó con Node.js `26.13.1` en Windows 11, sin paquetes externos. Los tests del núcleo quedan para su issue de inicialización.
 
 ## Gitflow
 

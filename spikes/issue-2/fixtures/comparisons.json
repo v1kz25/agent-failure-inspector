@@ -1,0 +1,52 @@
+[
+  {
+    "name": "equivalencia observable entre dos fuentes pese a IDs y relojes distintos",
+    "left": {
+      "source": "codex-exec",
+      "producerVersion": null,
+      "complete": true,
+      "observations": [
+        {"kind":"call","id":"item_1","tool":"read-file","operation":"read-demo","ref":{"line":3},"timestamp":null},
+        {"kind":"result","callId":"item_1","outcome":"ok","exitCode":null,"ref":{"line":4},"timestamp":null}
+      ]
+    },
+    "right": {
+      "source": "claude-stream",
+      "producerVersion": "2.1.332",
+      "complete": true,
+      "observations": [
+        {"kind":"call","id":"toolu_fixture_1","tool":"read-file","operation":"read-demo","ref":{"line":2,"block":1},"timestamp":"2030-01-01T10:00:02Z"},
+        {"kind":"result","callId":"toolu_fixture_1","outcome":"ok","exitCode":null,"ref":{"line":3,"block":2},"timestamp":"2030-01-01T10:00:01Z"}
+      ]
+    },
+    "expected": {"status":"equivalent","reason":"same-observed-results","matchedResults":1,"left":null,"right":null}
+  },
+  {
+    "name": "divergencia en el segundo resultado antes de un posible reintento",
+    "left": {
+      "source": "codex-exec",
+      "producerVersion": "0.172.0",
+      "complete": true,
+      "observations": [
+        {"kind":"call","id":"item_1","tool":"shell","operation":"preflight","ref":{"line":3},"timestamp":null},
+        {"kind":"result","callId":"item_1","outcome":"ok","exitCode":0,"ref":{"line":4},"timestamp":null},
+        {"kind":"call","id":"item_2","tool":"shell","operation":"check-demo","ref":{"line":5},"timestamp":null},
+        {"kind":"result","callId":"item_2","outcome":"ok","exitCode":0,"ref":{"line":6},"timestamp":null}
+      ]
+    },
+    "right": {
+      "source": "codex-exec",
+      "producerVersion": "0.172.0",
+      "complete": true,
+      "observations": [
+        {"kind":"call","id":"item_10","tool":"shell","operation":"preflight","ref":{"line":3},"timestamp":null},
+        {"kind":"result","callId":"item_10","outcome":"ok","exitCode":0,"ref":{"line":4},"timestamp":null},
+        {"kind":"call","id":"item_20","tool":"shell","operation":"check-demo","ref":{"line":5},"timestamp":null},
+        {"kind":"result","callId":"item_20","outcome":"error","exitCode":7,"ref":{"line":6},"timestamp":null},
+        {"kind":"call","id":"item_21","tool":"shell","operation":"check-demo","ref":{"line":7},"timestamp":null},
+        {"kind":"result","callId":"item_21","outcome":"ok","exitCode":0,"ref":{"line":8},"timestamp":null}
+      ]
+    },
+    "expected": {"status":"divergent","reason":"different-outcome","matchedResults":1,"left":{"line":6},"right":{"line":6}}
+  }
+]
