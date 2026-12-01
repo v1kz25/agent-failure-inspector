@@ -2,7 +2,7 @@
 
 ## Estado
 
-El [spike de formatos de trazas](TRACE-FORMATS-SPIKE.md) contiene una prueba de concepto aislada. Los comandos de compilación de la aplicación se definirán en su issue de inicialización.
+El [spike de formatos de trazas](TRACE-FORMATS-SPIKE.md) contiene una prueba de concepto aislada. El núcleo Go inicial del [issue #3](https://github.com/v1kz25/agent-failure-inspector/issues/3) incluye una CLI de comprobación de fixtures. El módulo usa la biblioteca estándar y declara la serie Go 1.27, verificada con Go `1.27.4` en Windows 11 26H2 x64. [Distribución oficial para Windows](https://go.dev/dl/) · [Licencia de Go](https://go.dev/LICENSE).
 
 ## Entorno propuesto
 
@@ -21,7 +21,23 @@ El [spike de formatos de trazas](TRACE-FORMATS-SPIKE.md) contiene una prueba de 
 
 ## Tests y comandos
 
-Desde la raíz del repositorio, `node --test spikes/issue-1/trace-poc.test.mjs spikes/issue-2/divergence.test.mjs` ejecuta las pruebas sintéticas de los spikes de formatos y del [modelo de divergencia](../spikes/issue-2/README.md). Se verificó con Node.js `26.13.1` en Windows 11, sin paquetes externos. Los tests del núcleo quedan para su issue de inicialización.
+Desde la raíz del repositorio, `node --test spikes/issue-1/trace-poc.test.mjs spikes/issue-2/divergence.test.mjs` ejecuta las pruebas sintéticas de los spikes de formatos y del [modelo de divergencia](../spikes/issue-2/README.md). Se verificó con Node.js `26.13.1` en Windows 11, sin paquetes externos.
+
+En una sesión de PowerShell con el SDK Go disponible:
+
+```powershell
+$env:GOTOOLCHAIN = 'local'
+$env:GOPROXY = 'off'
+$env:GOSUMDB = 'off'
+go test -count=1 ./...
+go vet ./...
+Get-Content -Raw -Encoding UTF8 spikes/issue-1/fixtures/codex-ok.jsonl.fixture |
+    go run ./cmd/agent-failure-inspector check-fixture
+```
+
+`check-fixture` lee los bytes suministrados por stdin y cuenta objetos JSON separados por línea. Acepta LF y CRLF, omite líneas en blanco y exige al menos un objeto. En el primer error, devuelve código `1` y un mensaje sin contenido de entrada. Los argumentos incorrectos devuelven `2`. Los límites son 1 MiB, 10 000 líneas físicas y 64 KiB por línea sin contar su terminador. La validación se limita a UTF-8 y estructura JSONL. La identificación de productores corresponde a los adaptadores del issue #4.
+
+En la verificación del núcleo pasaron `go test -count=1 ./...`, `go vet ./...` y `go build -trimpath` del comando. El ejecutable devolvió 5 objetos para el fixture Codex y 4 para el Claude. Rechazó una entrada malformada con código `1` sin mostrar el contenido. Se usó el ZIP oficial de Go con SHA-256 verificado, cachés temporales y telemetría del SDK desactivada para la comprobación.
 
 ## Gitflow
 
