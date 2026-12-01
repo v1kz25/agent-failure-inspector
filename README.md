@@ -1,6 +1,6 @@
 # agent-failure-inspector
 
-> Estado: planificación inicial. **Aún no hay MVP implementado**.
+> Estado: validación inicial. **Aún no hay MVP implementado**. Consulta el [spike de formatos de trazas](docs/TRACE-FORMATS-SPIKE.md).
 
 Analizador local y privado de fallos en ejecuciones de agentes de programación.
 

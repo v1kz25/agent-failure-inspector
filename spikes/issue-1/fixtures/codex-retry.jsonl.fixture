@@ -1,0 +1,10 @@
+{"type":"thread.started","thread_id":"fixture-codex-retry"}
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"item_1","type":"command_execution","command":"fixture-check C:\\Users\\PersonaFicticia\\demo.txt","status":"in_progress","aggregated_output":"","exit_code":null}}
+{"type":"item.completed","item":{"id":"item_1","type":"command_execution","command":"fixture-check C:\\Users\\PersonaFicticia\\demo.txt","status":"failed","aggregated_output":"fixture error; Bearer fixture.codex.invalid","exit_code":7}}
+{"type":"item.started","item":{"id":"item_2","type":"command_execution","command":"fixture-check C:\\Users\\PersonaFicticia\\demo.txt","status":"in_progress","aggregated_output":"","exit_code":null}}
+{"type":"item.completed","item":{"id":"item_2","type":"command_execution","command":"fixture-check C:\\Users\\PersonaFicticia\\demo.txt","status":"completed","aggregated_output":"fixture OK","exit_code":0}}
+{"type":"future.fixture","details":{"env":[{"api_key":"fixture-codex-env-private"}],"opaque":"SYNTH_SECRET_CODEX_OPAQUE","shape":[true,3]}}
+{"type":"item.completed","item":{"type":"command_execution"}}
+{"type":"broken.fixture", "value": }
+{"type":"turn.completed","usage":{"input_tokens":9,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":4,"reasoning_output_tokens":0}}
