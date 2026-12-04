@@ -35,9 +35,26 @@ Get-Content -Raw -Encoding UTF8 spikes/issue-1/fixtures/codex-ok.jsonl.fixture |
     go run ./cmd/agent-failure-inspector check-fixture
 ```
 
-`check-fixture` lee los bytes suministrados por stdin y cuenta objetos JSON separados por línea. Acepta LF y CRLF, omite líneas en blanco y exige al menos un objeto. En el primer error, devuelve código `1` y un mensaje sin contenido de entrada. Los argumentos incorrectos devuelven `2`. Los límites son 1 MiB, 10 000 líneas físicas y 64 KiB por línea sin contar su terminador. La validación se limita a UTF-8 y estructura JSONL. La identificación de productores corresponde a los adaptadores del issue #4.
+`check-fixture` lee los bytes suministrados por stdin y cuenta objetos JSON separados por línea. Acepta LF y CRLF, omite líneas en blanco y exige al menos un objeto. En el primer error, devuelve código `1` y un mensaje sin contenido de entrada. Los argumentos incorrectos devuelven `2`. Los límites son 1 MiB, 10 000 líneas físicas y 64 KiB por línea sin contar su terminador. La validación se limita a UTF-8 y estructura JSONL.
 
 En la verificación del núcleo pasaron `go test -count=1 ./...`, `go vet ./...` y `go build -trimpath` del comando. El ejecutable devolvió 5 objetos para el fixture Codex y 4 para el Claude. Rechazó una entrada malformada con código `1` sin mostrar el contenido. Se usó el ZIP oficial de Go con SHA-256 verificado, cachés temporales y telemetría del SDK desactivada para la comprobación.
+
+## Adaptadores de trazas
+
+El [issue #4](https://github.com/v1kz25/agent-failure-inspector/issues/4) añade dos adaptadores internos que leen un `io.Reader` suministrado por el llamador. El motor comparte con `check-fixture` el encuadre JSONL y los límites físicos. La CLI de comparación y la normalización estable se abordan más adelante.
+
+| Entrada candidata | Versión aceptada por el adaptador | Evidencia comprobada |
+| --- | --- | --- |
+| `codex exec --json` | `0.172.0`, declarada por el llamador porque el stream carece de ese campo | Tipos y emisor públicos fijados por el spike. Golden tests con fixtures sintéticos. |
+| `claude -p --output-format stream-json --verbose` | `2.1.332`, declarada en `system/init` | Formato público y comportamiento contrastado con el SDK público. Golden tests con fixtures sintéticos. |
+
+La tabla describe la compatibilidad comprobada por los fixtures. El intento de generar una captura con Codex `0.173.0-alpha.4.1` y un simulador local agotó el tiempo de espera antes de la primera petición. La validación del código se reproduce con datos sintéticos, sin sesiones privadas, credenciales ni cuota. [Fuentes y límites del spike](TRACE-FORMATS-SPIKE.md#matriz-de-fuentes).
+
+La primera línea no vacía debe identificar el productor. Versiones desconocidas, discrepancias de versión y cabeceras mezcladas abortan la lectura. Una vez identificada la fuente, se devuelve una entrada por registro físico no vacío. Los registros desconocidos e incompletos conservan su número de línea y sus bytes en el contenedor interno. Las líneas rechazadas por UTF-8, sintaxis, claves duplicadas, profundidad superior a 32 o longitud llevan solo un código fijo. Un objeto completo al final puede carecer de LF. Un final inválido sin LF se marca como posible truncado. Los límites de archivo y de líneas abortan la lectura, y la cancelación se comprueba entre lecturas.
+
+La vista estructurada expone tipos conocidos, estados y códigos de salida observados en Codex, además de índices y marcas de error de bloques en Claude. Si un mensaje de Claude incluye un bloque desconocido, el registro lo indica y conserva los bloques interpretados. Los campos ausentes permanecen ausentes. Los bytes sensibles se conservan en memoria y `RawAt` devuelve una copia del registro explícitamente elegido. La serialización de los metadatos omite los registros fuente y los IDs de herramientas. Los adaptadores leen únicamente su entrada y los diagnósticos operativos se limitan a mensajes fijos.
+
+En Windows 11 con Go `1.27.4` pasaron `go test -count=1 -v ./...`, `go vet ./...` y la prueba del ejecutable compilado con `go build -trimpath`. Se comprobaron los golden tests de ambas fuentes, límites, cancelación, registros dañados y errores sin eco de la entrada. También pasaron las 21 pruebas de regresión de Node.js.
 
 ## Gitflow
 
