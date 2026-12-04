@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/v1kz25/agent-failure-inspector/internal/jsonl"
 )
 
 func TestCountSyntheticFixtures(t *testing.T) {
@@ -44,9 +46,9 @@ func TestCountObjects(t *testing.T) {
 		{"cola truncada", "{}\n{\"fixture-canary\":", 0, "línea 2: se esperaba un objeto JSON UTF-8"},
 		{"valor escalar", "\n42\n", 0, "línea 2: se esperaba un objeto JSON UTF-8"},
 		{"UTF-8 inválido", "{\"x\":\"\xff\"}", 0, "línea 1: se esperaba un objeto JSON UTF-8"},
-		{"línea en el máximo", "{}" + strings.Repeat(" ", maxLineBytes-2) + "\r\n", 1, ""},
-		{"línea excesiva", "{}" + strings.Repeat(" ", maxLineBytes) + "\n", 0, "línea 1: supera 64 KiB"},
-		{"demasiadas líneas", strings.Repeat("\n", maxLines) + "{}", 0, "el fixture supera 10000 líneas"},
+		{"línea en el máximo", "{}" + strings.Repeat(" ", jsonl.MaxLineBytes-2) + "\r\n", 1, ""},
+		{"línea excesiva", "{}" + strings.Repeat(" ", jsonl.MaxLineBytes) + "\n", 0, "línea 1: supera 64 KiB"},
+		{"demasiadas líneas", strings.Repeat("\n", jsonl.MaxLines) + "{}", 0, "el fixture supera 10000 líneas"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			count, err := CountObjects(strings.NewReader(tc.input))
@@ -64,8 +66,8 @@ func TestCountObjects(t *testing.T) {
 }
 
 func TestMaxFixtureSize(t *testing.T) {
-	line := "{}" + strings.Repeat(" ", maxLineBytes-3) + "\n"
-	fixture := strings.Repeat(line, maxFixtureBytes/len(line))
+	line := "{}" + strings.Repeat(" ", jsonl.MaxLineBytes-3) + "\n"
+	fixture := strings.Repeat(line, jsonl.MaxBytes/len(line))
 	if count, err := CountObjects(strings.NewReader(fixture)); err != nil || count != 16 {
 		t.Fatalf("fixture en el límite: %d, %v", count, err)
 	}

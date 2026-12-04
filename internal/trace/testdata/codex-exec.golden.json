@@ -1,0 +1,16 @@
+{
+  "format": "codex-exec",
+  "producerVersion": "0.172.0",
+  "records": [
+    {"line":1,"state":"recognized","type":"thread.started"},
+    {"line":2,"state":"recognized","type":"turn.started"},
+    {"line":3,"state":"recognized","type":"item.started","command":{"status":"in_progress"}},
+    {"line":4,"state":"recognized","type":"item.completed","command":{"status":"failed","exitCode":7}},
+    {"line":5,"state":"recognized","type":"item.started","command":{"status":"in_progress"}},
+    {"line":6,"state":"recognized","type":"item.completed","command":{"status":"completed","exitCode":0}},
+    {"line":7,"state":"unknown"},
+    {"line":8,"state":"incomplete","type":"item.completed"},
+    {"line":9,"state":"malformed","issue":"invalid-json"},
+    {"line":10,"state":"recognized","type":"turn.completed"}
+  ]
+}

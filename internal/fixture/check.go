@@ -2,71 +2,39 @@
 package fixture
 
 import (
-	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"unicode/utf8"
-)
 
-const (
-	maxFixtureBytes = 1 << 20
-	maxLineBytes    = 64 << 10
-	maxLines        = 10_000
+	"github.com/v1kz25/agent-failure-inspector/internal/jsonl"
 )
 
 // CountObjects valida los registros y devuelve su número, sin conservar su contenido.
 func CountObjects(input io.Reader) (int, error) {
-	limited := &io.LimitedReader{R: input, N: maxFixtureBytes + 1}
-	reader := bufio.NewReaderSize(limited, maxLineBytes+2) // espacio para CRLF
 	count := 0
-	for line := 1; ; line++ {
-		data, err := reader.ReadSlice('\n')
-		if limited.N == 0 {
-			return 0, errors.New("el fixture supera 1 MiB")
+	err := jsonl.Scan(context.Background(), input, func(line jsonl.Line) error {
+		if line.TooLong {
+			return fmt.Errorf("línea %d: supera 64 KiB", line.Number)
 		}
-		if errors.Is(err, bufio.ErrBufferFull) {
-			return 0, fmt.Errorf("línea %d: supera 64 KiB", line)
+		data := bytes.Trim(line.Bytes, " \t\r")
+		if len(data) == 0 {
+			return nil
 		}
-		if err != nil && err != io.EOF {
-			return 0, errors.New("no se pudo leer el fixture")
+		if data[0] != '{' || !utf8.Valid(data) || !json.Valid(data) {
+			return fmt.Errorf("línea %d: se esperaba un objeto JSON UTF-8", line.Number)
 		}
-		if len(data) != 0 {
-			if line > maxLines {
-				return 0, errors.New("el fixture supera 10000 líneas")
-			}
-			object, err := checkLine(data, line)
-			if err != nil {
-				return 0, err
-			}
-			if object {
-				count++
-			}
-		}
-		if err == io.EOF {
-			break
-		}
+		count++
+		return nil
+	})
+	if err != nil {
+		return 0, err
 	}
 	if count == 0 {
 		return 0, errors.New("el fixture no contiene objetos JSON")
 	}
 	return count, nil
-}
-
-func checkLine(data []byte, line int) (bool, error) {
-	data = bytes.TrimSuffix(data, []byte{'\n'})
-	data = bytes.TrimSuffix(data, []byte{'\r'})
-	if len(data) > maxLineBytes {
-		return false, fmt.Errorf("línea %d: supera 64 KiB", line)
-	}
-	data = bytes.Trim(data, " \t\r")
-	if len(data) == 0 {
-		return false, nil
-	}
-	if data[0] != '{' || !utf8.Valid(data) || !json.Valid(data) {
-		return false, fmt.Errorf("línea %d: se esperaba un objeto JSON UTF-8", line)
-	}
-	return true, nil
 }
