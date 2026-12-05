@@ -58,6 +58,7 @@ type Event struct {
 	Notes           []string   `json:"notes,omitempty"`
 	Tool            string     `json:"-"`
 	InputKey        *[32]byte  `json:"-"`
+	OutputKey       *[32]byte  `json:"-"`
 }
 
 type Run struct {
