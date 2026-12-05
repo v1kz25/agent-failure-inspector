@@ -16,6 +16,8 @@ La primera versión preliminar, `v0.1.0-rc.1`, contiene la CLI experimental de W
 - Inicializar núcleo Go offline y tests
 - Crear adaptadores versionados y comparación read-only
 
+El [spike de inspección local](INSPECTION-SPIKE.md) conserva los informes Markdown y JSON como interfaz de inspección de `v0.2.0`.
+
 ## Principio de alcance
 
 No desarrollar simultáneamente los cuatro repositorios; comenzar por openapi-contract-lab y abrir los demás sólo cuando se decida.
