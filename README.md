@@ -1,6 +1,6 @@
 # agent-failure-inspector
 
-> Estado: validación inicial. **Aún no hay MVP implementado**. Consulta el [spike de formatos de trazas](docs/TRACE-FORMATS-SPIKE.md).
+> Estado: CLI local experimental, verificada con fixtures sintéticos. Consulta el [spike de formatos de trazas](docs/TRACE-FORMATS-SPIKE.md).
 
 Analizador local y privado de fallos en ejecuciones de agentes de programación.
 
@@ -12,7 +12,18 @@ Comparar ejecuciones de agentes, agrupar errores y localizar el punto de diverge
 
 Go + SQLite + TypeScript (interfaz web local sólo si el spike lo valida). La versión concreta y la idoneidad se validarán en el primer spike técnico.
 
-## MVP previsto
+## CLI local
+
+Desde la raíz, con Go 1.27 disponible en Windows:
+
+```powershell
+go build -trimpath -o bin/agent-failure-inspector.exe ./cmd/agent-failure-inspector
+.\bin\agent-failure-inspector.exe compare --left-version 0.172.0 --right-version 0.172.0 spikes/issue-1/fixtures/codex-ok.jsonl.fixture spikes/issue-1/fixtures/codex-retry.jsonl.fixture
+```
+
+El ejemplo escribe un informe JSON y devuelve `1` porque se observa una divergencia. Los informes pueden generarse en Markdown con `--format markdown`. La [guía de desarrollo](docs/DEVELOPMENT.md#uso-de-la-cli) describe formatos, códigos y límites.
+
+## Alcance del MVP
 
 - importar traces locales de Codex y Claude Code con formatos verificados
 - normalizar eventos esenciales y errores sin perder fuente raw

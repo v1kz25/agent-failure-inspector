@@ -22,7 +22,7 @@ func TestRun(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
-			if code := run(tc.args, strings.NewReader(tc.input), &stdout, &stderr); code != tc.code {
+			if code := run(t.Context(), tc.args, strings.NewReader(tc.input), &stdout, &stderr); code != tc.code {
 				t.Fatalf("código = %d; se esperaba %d", code, tc.code)
 			}
 			if stdout.String() != tc.stdout || stderr.String() != tc.stderr {
