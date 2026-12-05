@@ -1,0 +1,77 @@
+name: Windows offline checks
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows go test, fuzz and smoke
+    if: toJSON(github.event.repository.private) == 'false'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    env:
+      CGO_ENABLED: '0'
+      GOENV: 'off'
+      GOPROXY: 'off'
+      GOSUMDB: 'off'
+      GOTOOLCHAIN: 'local'
+      GOWORK: 'off'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Isolate Go telemetry
+        shell: pwsh
+        run: |
+          $telemetry = Join-Path $env:RUNNER_TEMP 'afi-go-telemetry'
+          New-Item -ItemType Directory -Force -Path $telemetry | Out-Null
+          Set-Content -LiteralPath (Join-Path $telemetry 'mode') -Value 'off' -NoNewline -Encoding utf8NoBOM
+          "TEST_TELEMETRY_DIR=$telemetry" >> $env:GITHUB_ENV
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.4'
+          cache: false
+
+      - name: Go tests and vet
+        shell: pwsh
+        run: |
+          if ((go env GOTELEMETRY) -ne 'off') { throw 'Go telemetry is active' }
+          go test -count=1 -timeout=2m ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go vet ./...
+          exit $LASTEXITCODE
+
+      - name: Bounded fuzz check
+        shell: pwsh
+        env:
+          GOMEMLIMIT: '256MiB'
+        run: go test -run '^$' -fuzz '^FuzzTraceToReport$' -fuzztime=5s -parallel=2 -timeout=90s ./internal/report
+
+      - name: Smoke compiled CLI
+        shell: pwsh
+        run: |
+          $binary = Join-Path $env:RUNNER_TEMP 'agent-failure-inspector.exe'
+          go build -trimpath -o $binary ./cmd/agent-failure-inspector
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $left = 'spikes/issue-1/fixtures/codex-ok.jsonl.fixture'
+          $right = 'spikes/issue-1/fixtures/codex-retry.jsonl.fixture'
+          $before = (Get-FileHash -LiteralPath $right -Algorithm SHA256).Hash
+          $PSNativeCommandUseErrorActionPreference = $false
+          $output = @(& $binary compare --left-version 0.172.0 --right-version 0.172.0 $left $right) -join [Environment]::NewLine
+          if ($LASTEXITCODE -ne 1 -or ($output | ConvertFrom-Json).comparison.status -ne 'divergent') {
+            throw 'Unexpected comparison result'
+          }
+          if ($output.Contains('fixture.codex.invalid') -or (Get-FileHash -LiteralPath $right -Algorithm SHA256).Hash -ne $before) {
+            throw 'Source data leaked or changed'
+          }
+          exit 0

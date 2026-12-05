@@ -84,7 +84,7 @@ func TestUncertaintyAndEmptyGroupsRemainVisible(t *testing.T) {
 	}
 }
 
-func readFixture(t *testing.T, name string) string {
+func readFixture(t testing.TB, name string) string {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join("..", "..", "spikes", "issue-1", "fixtures", name+".jsonl.fixture"))
 	if err != nil {
