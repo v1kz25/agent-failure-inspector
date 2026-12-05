@@ -7,7 +7,7 @@ import (
 	"github.com/v1kz25/agent-failure-inspector/internal/trace"
 )
 
-const schemaVersion = 1
+const SchemaVersion = 1
 
 type Kind string
 

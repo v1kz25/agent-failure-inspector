@@ -22,7 +22,7 @@ type normalizer struct {
 // FromTrace preserves source order and correlates only earlier calls by local ID.
 func FromTrace(source trace.Trace) Run {
 	n := normalizer{
-		run:     Run{SchemaVersion: schemaVersion, Source: source.Format, ProducerVersion: source.ProducerVersion, Events: make([]Event, 0, len(source.Records))},
+		run:     Run{SchemaVersion: SchemaVersion, Source: source.Format, ProducerVersion: source.ProducerVersion, Events: make([]Event, 0, len(source.Records))},
 		seen:    make(map[string]struct{}),
 		pending: make(map[string]call),
 	}
