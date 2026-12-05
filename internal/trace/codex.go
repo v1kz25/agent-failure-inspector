@@ -1,6 +1,9 @@
 package trace
 
-import "encoding/json"
+import (
+	"crypto/sha256"
+	"encoding/json"
+)
 
 func classifyCodex(fields object, record *Record) {
 	kind := fields.text("type")
@@ -10,7 +13,8 @@ func classifyCodex(fields object, record *Record) {
 		return
 	case "thread.started":
 		record.Type = kind
-		if fields.text("thread_id") == "" {
+		record.SessionID = fields.text("thread_id")
+		if record.SessionID == "" {
 			return
 		}
 	case "turn.started":
@@ -51,7 +55,8 @@ func classifyCodexItem(item object, record *Record) {
 		return
 	}
 	status := item.text("status")
-	if item.text("command") == "" || status == "" {
+	command := item.text("command")
+	if command == "" || status == "" {
 		return
 	}
 	var exitCode *int32
@@ -60,7 +65,9 @@ func classifyCodexItem(item object, record *Record) {
 	}
 	switch status {
 	case "in_progress", "completed", "failed", "declined":
-		record.Command = &Command{ID: id, Status: status, ExitCode: exitCode}
+		var output *string
+		_ = json.Unmarshal(item["aggregated_output"], &output)
+		record.Command = &Command{ID: id, Status: status, ExitCode: exitCode, InputKey: sha256.Sum256([]byte(command)), HasOutput: output != nil}
 		record.State = Recognized
 	default:
 		record.State = Unknown

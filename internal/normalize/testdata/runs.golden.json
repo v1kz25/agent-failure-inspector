@@ -1,0 +1,38 @@
+{
+  "codex-ok": {"schemaVersion":1,"source":"codex-exec","producerVersion":"0.172.0","events":[
+    {"kind":"session-start","ref":{"line":1}},
+    {"kind":"turn-start","ref":{"line":2}},
+    {"kind":"tool-call","ref":{"line":3}},
+    {"kind":"tool-result","ref":{"line":4},"outcome":"ok","exitCode":0,"callRef":{"line":3},"hasOutput":true},
+    {"kind":"turn-result","ref":{"line":5},"outcome":"ok"}
+  ]},
+  "claude-ok": {"schemaVersion":1,"source":"claude-stream","producerVersion":"2.1.332","events":[
+    {"kind":"session-start","ref":{"line":1}},
+    {"kind":"tool-call","ref":{"line":2,"block":1}},
+    {"kind":"tool-result","ref":{"line":3,"block":1},"outcome":"ok","callRef":{"line":2,"block":1},"hasOutput":true},
+    {"kind":"turn-result","ref":{"line":4},"outcome":"ok"}
+  ]},
+  "codex-retry": {"schemaVersion":1,"source":"codex-exec","producerVersion":"0.172.0","events":[
+    {"kind":"session-start","ref":{"line":1}},
+    {"kind":"turn-start","ref":{"line":2}},
+    {"kind":"tool-call","ref":{"line":3}},
+    {"kind":"tool-result","ref":{"line":4},"outcome":"error","exitCode":7,"callRef":{"line":3},"hasOutput":true},
+    {"kind":"tool-call","ref":{"line":5},"possibleRetryOf":{"line":3}},
+    {"kind":"tool-result","ref":{"line":6},"outcome":"ok","exitCode":0,"callRef":{"line":5},"hasOutput":true},
+    {"kind":"gap","ref":{"line":7},"notes":["unknown-record"]},
+    {"kind":"gap","ref":{"line":8},"notes":["incomplete-record"]},
+    {"kind":"gap","ref":{"line":9},"notes":["invalid-json"]},
+    {"kind":"turn-result","ref":{"line":10},"outcome":"ok"}
+  ]},
+  "claude-retry": {"schemaVersion":1,"source":"claude-stream","producerVersion":"2.1.332","events":[
+    {"kind":"session-start","ref":{"line":1}},
+    {"kind":"tool-call","ref":{"line":2,"block":1}},
+    {"kind":"tool-result","ref":{"line":3,"block":1},"outcome":"error","callRef":{"line":2,"block":1},"hasOutput":true},
+    {"kind":"tool-call","ref":{"line":4,"block":1},"possibleRetryOf":{"line":2,"block":1}},
+    {"kind":"tool-result","ref":{"line":5,"block":1},"outcome":"ok","callRef":{"line":4,"block":1},"hasOutput":true},
+    {"kind":"gap","ref":{"line":6},"notes":["unknown-record"]},
+    {"kind":"gap","ref":{"line":7},"notes":["incomplete-record"]},
+    {"kind":"gap","ref":{"line":8},"notes":["invalid-json"]},
+    {"kind":"turn-result","ref":{"line":9},"outcome":"ok"}
+  ]}
+}

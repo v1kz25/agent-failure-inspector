@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"time"
 	"unicode/utf8"
 
 	"github.com/v1kz25/agent-failure-inspector/internal/jsonl"
@@ -39,28 +40,46 @@ var (
 )
 
 type Command struct {
-	ID       string `json:"-"`
-	Status   string `json:"status"`
-	ExitCode *int32 `json:"exitCode,omitempty"`
+	ID        string   `json:"-"`
+	Status    string   `json:"status"`
+	ExitCode  *int32   `json:"exitCode,omitempty"`
+	InputKey  [32]byte `json:"-"`
+	HasOutput bool     `json:"-"`
 }
 
 type ToolBlock struct {
-	Index   int    `json:"index"`
-	Type    string `json:"type"`
-	ID      string `json:"-"`
-	Name    string `json:"-"`
-	IsError *bool  `json:"isError,omitempty"`
+	Index     int      `json:"index"`
+	Type      string   `json:"type"`
+	ID        string   `json:"-"`
+	Name      string   `json:"-"`
+	IsError   *bool    `json:"isError,omitempty"`
+	InputKey  [32]byte `json:"-"`
+	HasOutput bool     `json:"-"`
+}
+
+type APIRetry struct {
+	Attempt     int64 `json:"attempt"`
+	MaxRetries  int64 `json:"maxRetries"`
+	DelayMillis int64 `json:"delayMillis"`
+	HTTPStatus  *int  `json:"httpStatus,omitempty"`
 }
 
 // Record describes observed source fields. An issue contains a fixed code only.
 type Record struct {
-	Line        int         `json:"line"`
-	State       State       `json:"state"`
-	Type        string      `json:"type,omitempty"`
-	Issue       string      `json:"issue,omitempty"`
-	Command     *Command    `json:"command,omitempty"`
-	Tools       []ToolBlock `json:"tools,omitempty"`
-	ResultError *bool       `json:"resultError,omitempty"`
+	Line             int         `json:"line"`
+	State            State       `json:"state"`
+	Type             string      `json:"type,omitempty"`
+	Issue            string      `json:"issue,omitempty"`
+	Command          *Command    `json:"command,omitempty"`
+	Tools            []ToolBlock `json:"tools,omitempty"`
+	ResultError      *bool       `json:"resultError,omitempty"`
+	Retry            *APIRetry   `json:"-"`
+	SessionID        string      `json:"-"`
+	EventSessionID   string      `json:"-"`
+	Timestamp        *time.Time  `json:"-"`
+	InvalidTimestamp bool        `json:"-"`
+	Nested           bool        `json:"-"`
+	InvalidScope     bool        `json:"-"`
 }
 
 type Trace struct {

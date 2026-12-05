@@ -41,7 +41,7 @@ En la verificación del núcleo pasaron `go test -count=1 ./...`, `go vet ./...`
 
 ## Adaptadores de trazas
 
-El [issue #4](https://github.com/v1kz25/agent-failure-inspector/issues/4) añade dos adaptadores internos que leen un `io.Reader` suministrado por el llamador. El motor comparte con `check-fixture` el encuadre JSONL y los límites físicos. La CLI de comparación y la normalización estable se abordan más adelante.
+El [issue #4](https://github.com/v1kz25/agent-failure-inspector/issues/4) añade dos adaptadores internos que leen un `io.Reader` suministrado por el llamador. El motor comparte con `check-fixture` el encuadre JSONL y los límites físicos.
 
 | Entrada candidata | Versión aceptada por el adaptador | Evidencia comprobada |
 | --- | --- | --- |
@@ -55,6 +55,18 @@ La primera línea no vacía debe identificar el productor. Versiones desconocida
 La vista estructurada expone tipos conocidos, estados y códigos de salida observados en Codex, además de índices y marcas de error de bloques en Claude. Si un mensaje de Claude incluye un bloque desconocido, el registro lo indica y conserva los bloques interpretados. Los campos ausentes permanecen ausentes. Los bytes sensibles se conservan en memoria y `RawAt` devuelve una copia del registro explícitamente elegido. La serialización de los metadatos omite los registros fuente y los IDs de herramientas. Los adaptadores leen únicamente su entrada y los diagnósticos operativos se limitan a mensajes fijos.
 
 En Windows 11 con Go `1.27.4` pasaron `go test -count=1 -v ./...`, `go vet ./...` y la prueba del ejecutable compilado con `go build -trimpath`. Se comprobaron los golden tests de ambas fuentes, límites, cancelación, registros dañados y errores sin eco de la entrada. También pasaron las 21 pruebas de regresión de Node.js.
+
+## Normalización de eventos
+
+El [issue #6](https://github.com/v1kz25/agent-failure-inspector/issues/6) define el modelo interno `schemaVersion: 1`. Cada ejecución conserva fuente, versión declarada e ID local de sesión. Cada evento conserva su número de línea y, si viene de un bloque de Claude, su índice basado en uno. El orden es el de la captura. Una marca declarada en `assistant` de Claude se expresa en UTC cuando puede leerse como RFC 3339. Las marcas ausentes permanecen ausentes y las inválidas llevan una nota. [Tipos del SDK](https://code.claude.com/docs/en/agent-sdk/typescript.md#sdkassistantmessage).
+
+El modelo separa llamadas, actualizaciones, resultados de herramienta, resultados de turno, errores del stream, avisos de reintento de API y huecos. Un resultado se enlaza por ID local únicamente con una llamada anterior sin ambigüedad. Los resultados sin llamada, las llamadas sin resultado, los IDs duplicados, el trabajo solapado o anidado y los encabezados de sesión adicionales quedan señalados. Un comando contradictorio o un registro con otro ID de sesión dejan un hueco. Un `is_error` ausente en Claude mantiene el resultado de herramienta en `unknown`, aunque el turno termine correctamente. Codex conserva el código numérico cuando está presente e indica `unknown` ante una contradicción entre código y estado. Un código que aparezca en texto de salida no se interpreta. [Tipos de Codex fijados por el spike](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/exec/src/exec_events.rs).
+
+Una repetición inmediata de la misma herramienta y entrada tras un error enlazado puede marcarse como `possibleRetryOf` si la secuencia es continua y sin solapamiento. La igualdad se comprueba dentro de cada captura con la entrada observada y nunca pretende identificar una operación equivalente entre herramientas. Los avisos `system/api_retry` conservan por separado intento, límite, espera y estado HTTP cuando están disponibles. El primer fallo observado no demuestra su causa. [Avisos de reintento de Claude](https://code.claude.com/docs/en/headless#handle-api-retries).
+
+La proyección conserva la presencia de salida y la referencia a los bytes del lector. Los payloads, los nombres de herramientas y los IDs privados quedan fuera de la serialización de metadatos. Incluso los metadatos son de uso local porque pueden incluir marcas temporales sensibles. Un evento ambiguo o ilegible se mantiene como hueco en su posición original. La comparación entre ejecuciones y la redacción de exportaciones tienen sus propios issues.
+
+En Windows 11 con Go `1.27.4` pasaron `go test -count=1 -v ./...`, `go vet ./...` y las 21 pruebas de regresión de Node.js. Los cuatro golden tests usan el corpus sintético de los adaptadores. La variante de éxito de Claude declara `is_error: false` para comprobar una señal equivalente a la de Codex. El fixture original conserva esa marca ausente y verifica `unknown`. También se probaron datos contradictorios, salida referenciada, marcas desordenadas y huecos que impiden inferir reintentos. La evidencia sigue limitada a las fuentes y fixtures del spike.
 
 ## Gitflow
 
