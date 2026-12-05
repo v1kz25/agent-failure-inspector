@@ -74,7 +74,7 @@ jobs:
             }
           }
           $binary = './agent-failure-inspector.exe'
-          if ((& $binary version) -ne 'agent-failure-inspector 0.1.0-rc.1' -or $LASTEXITCODE -ne 0) {
+          if ((& $binary version) -ne 'agent-failure-inspector 0.2.0-rc.1' -or $LASTEXITCODE -ne 0) {
             throw 'Unexpected binary version'
           }
           $left = 'fixtures/codex-ok.jsonl.fixture'
@@ -84,6 +84,10 @@ jobs:
           $output = @(& $binary compare --left-version 0.172.0 --right-version 0.172.0 $left $right) -join [Environment]::NewLine
           if ($LASTEXITCODE -ne 1 -or ($output | ConvertFrom-Json).comparison.status -ne 'divergent') {
             throw 'Unexpected comparison result'
+          }
+          $stats = ($output | ConvertFrom-Json).runs[1].statistics
+          if ($stats.observedErrors -ne 1 -or -not $stats.limitedCapture -or $null -ne $stats.observedSpanMillis) {
+            throw 'Unexpected statistics for a partial trace'
           }
           if ($output.Contains('fixture.codex.invalid') -or (Get-FileHash -LiteralPath $right -Algorithm SHA256).Hash -ne $before) {
             throw 'Source data leaked or changed'

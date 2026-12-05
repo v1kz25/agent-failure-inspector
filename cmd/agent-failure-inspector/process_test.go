@@ -16,6 +16,12 @@ func TestCommandProcess(t *testing.T) {
 	left := copyFixture(t, work, "codex-ok")
 	right := copyFixture(t, work, "codex-retry")
 	other := copyFixture(t, work, "claude-ok")
+	claudeRetry := copyFixture(t, work, "claude-retry")
+	newClaude := filepath.Join(work, "fixture-cli-secret-claude.jsonl")
+	updated := bytes.Replace(fileBytes(t, claudeRetry), []byte("2.1.332"), []byte("2.1.334"), 1)
+	if err := os.WriteFile(newClaude, updated, 0600); err != nil {
+		t.Fatal(err)
+	}
 	invalid := filepath.Join(work, "fixture-private-path.jsonl")
 	if err := os.WriteFile(invalid, []byte("{fixture-cli-secret"), 0600); err != nil {
 		t.Fatal(err)
@@ -37,6 +43,11 @@ func TestCommandProcess(t *testing.T) {
 		{"formato de salida desconocido", []string{"compare", "--format", "fixture-cli-secret", left, right}, 2, "", "compare", false},
 		{"bandera desconocida", []string{"compare", "--fixture-cli-secret", left, right}, 2, "", "compare", false},
 		{"versión ausente", []string{"compare", left, right}, 4, "", "versión del productor Codex", false},
+		{"Codex posterior sin verificar", []string{"compare", "--left-version", "0.174.0", left, right}, 4, "", "fuera del subconjunto verificado", false},
+		{"Codex preliminar sin verificar", []string{"compare", "--left-version", "0.173.0-alpha.4.1", left, right}, 4, "", "fuera del subconjunto verificado", false},
+		{"Claude admitido con huecos", []string{"compare", claudeRetry, claudeRetry}, 3, `"status": "indeterminate"`, "", true},
+		{"Claude posterior sin verificar", []string{"compare", claudeRetry, newClaude}, 4, "", "fuera del subconjunto verificado", false},
+		{"Claude con versión contradictoria", []string{"compare", "--left-version", "fixture-cli-secret", claudeRetry, claudeRetry}, 4, "", "no coincide con la cabecera", false},
 		{"entrada dañada", []string{"compare", "--left-version", "0.172.0", left, invalid}, 4, "", "firma inicial", false},
 		{"entrada es directorio", []string{"compare", work, right}, 4, "", "archivo local regular", false},
 	} {
@@ -45,7 +56,7 @@ func TestCommandProcess(t *testing.T) {
 			if exit != test.code || !outputMatches(out, test.stdout) || !outputMatches(errOut, test.stderr) || (test.json && !json.Valid(out)) {
 				t.Fatalf("código %d; se esperaba %d y los canales previstos", exit, test.code)
 			}
-			for _, forbidden := range []string{"fixture-cli-secret", "fixture-private-path", "fixture.codex.invalid", work, "fixture-check"} {
+			for _, forbidden := range []string{"fixture-cli-secret", "fixture-private-path", "fixture.codex.invalid", "fixture.claude.invalid", "SYNTH_SECRET_CLAUDE_OPAQUE", work, "fixture-check"} {
 				if bytes.Contains(out, []byte(forbidden)) || bytes.Contains(errOut, []byte(forbidden)) {
 					t.Fatal("la CLI mostró datos de entrada")
 				}
