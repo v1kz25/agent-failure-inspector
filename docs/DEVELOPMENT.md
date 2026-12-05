@@ -82,6 +82,12 @@ El [issue #8](https://github.com/v1kz25/agent-failure-inspector/issues/8) agrupa
 
 Una salida vacía, estructurada o ausente, un resultado huérfano o una clasificación incierta dejan cada error en un grupo individual. Los errores de turno y stream tienen categorías distintas y también quedan individuales. Las interrupciones con estado desconocido, declinaciones y avisos de reintento quedan fuera del recuento de errores. Una firma compartida describe coincidencia de evidencia. La causa permanece indeterminada.
 
+## Informes JSON y Markdown
+
+El [issue #9](https://github.com/v1kz25/agent-failure-inspector/issues/9) aplica una lista cerrada de campos. El informe contiene fuentes y versiones admitidas, estados, posiciones numéricas, códigos, conteos y desfase relativo. Quedan fuera el texto libre, las rutas, los IDs, las marcas temporales absolutas, los nombres de herramientas y las huellas internas. Así se ocultan tanto los secretos simulados conocidos como el contenido libre que no coincide con ningún patrón. Los informes pueden revelar la estructura de una ejecución o señales operativas, por lo que su publicación sigue requiriendo revisar el resultado final.
+
+La generación es local y determinista. Un formato de exportación, fuente, versión o esquema desconocidos producen un error fijo sin informe parcial. El Markdown contiene únicamente etiquetas generadas por el programa y campos numéricos o controlados. La suite comprueba que las rutas, tokens, enlaces y etiquetas HTML de los fixtures quedan fuera de ambos formatos.
+
 ## Gitflow
 
 - `main`: versiones estables; rama predeterminada. No trabajar directamente en ella después de la preparación inicial.

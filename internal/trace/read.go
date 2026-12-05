@@ -147,22 +147,23 @@ func (t *Trace) initialize(format Format, version, declared string) error {
 		if declared == "" {
 			return ErrMissingVersion
 		}
-		if declared != codexVersion {
-			return ErrUnsupportedVersion
-		}
 		version = declared
 	case ClaudeStream:
 		if declared != "" && declared != version {
 			return ErrVersionConflict
 		}
-		if version != claudeVersion {
-			return ErrUnsupportedVersion
-		}
 	default:
 		return ErrUnknownFormat
 	}
+	if !SupportsVersion(format, version) {
+		return ErrUnsupportedVersion
+	}
 	t.Format, t.ProducerVersion = format, version
 	return nil
+}
+
+func SupportsVersion(format Format, version string) bool {
+	return (format == CodexExec && version == codexVersion) || (format == ClaudeStream && version == claudeVersion)
 }
 
 func identify(fields object) (Format, string) {
