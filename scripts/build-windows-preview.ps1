@@ -3,7 +3,7 @@ param([string]$GoExe = 'go.exe')
 
 $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') { throw 'Build the preview on Windows.' }
-$compiler = (Get-Command -Name $GoExe -CommandType Application).Source
+$compiler = (Get-Command -Name $GoExe -CommandType Application -TotalCount 1).Source
 $version = '0.1.0-rc.1'
 $name = "agent-failure-inspector-$version-windows-amd64"
 $repo = Split-Path -Parent $PSScriptRoot
