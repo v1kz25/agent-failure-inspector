@@ -90,7 +90,7 @@ La generación es local y determinista. Un formato de exportación, fuente, vers
 
 ## Uso de la CLI
 
-El [issue #10](https://github.com/v1kz25/agent-failure-inspector/issues/10) integra los lectores, el modelo y los informes. `help` muestra el uso y `version` identifica la compilación como `dev`. La [prueba del README](../README.md#cli-local) usa archivos sintéticos. Coloca las opciones antes de las dos rutas. Codex requiere `--left-version` o `--right-version` en el lado correspondiente. El lector de Claude usa la versión de su cabecera.
+El [issue #10](https://github.com/v1kz25/agent-failure-inspector/issues/10) integra los lectores, el modelo y los informes. `help` muestra el uso y `version` identifica las compilaciones de desarrollo como `dev`. La [prueba del README](../README.md#cli-local) usa archivos sintéticos. Coloca las opciones antes de las dos rutas. Codex requiere `--left-version` o `--right-version` en el lado correspondiente. El lector de Claude usa la versión de su cabecera.
 
 `compare` escribe el informe UTF-8 en stdout. Los diagnósticos operativos se envían a stderr sin los argumentos o contenido de entrada. En Windows se aceptan archivos regulares en unidades locales y se rechazan unidades remotas, rutas UNC, dispositivos, flujos alternativos y enlaces o puntos de reanálisis de la ruta. Los archivos se abren en modo de lectura. Los límites de tamaño y profundidad son los de los adaptadores. La comparación entre familias distintas conserva la incertidumbre documentada.
 
@@ -109,6 +109,18 @@ En Windows 11 con Go `1.27.4` pasaron `go test -count=1 ./...`, `go vet ./...` y
 El [issue #11](https://github.com/v1kz25/agent-failure-inspector/issues/11) configura un runner estándar `windows-2025` para el repositorio público, con las acciones MIT de checkout y Go fijadas por commit. El job verifica la visibilidad antes de solicitar el runner. Las pruebas, el análisis con `go vet` y el smoke se ejecutan sin proveedor de modelos, credenciales de agentes ni descargas del módulo. La preparación de la VM obtiene el código y el SDK. El workflow usa permisos de lectura, telemetría de Go desactivada y ningún artefacto publicado. [Coste de runners estándar en repositorios públicos](https://docs.github.com/en/actions/concepts/billing-and-usage).
 
 El fuzzing de `FuzzTraceToReport` usa semillas sintéticas de las dos fuentes y comprueba límites, orden, inmutabilidad y salida sin canarios. En CI se limita a cinco segundos de fuzzing, dos trabajadores, un timeout de 90 segundos y un objetivo de memoria de 256 MiB para el runtime de Go. El objetivo de memoria es orientativo. Los límites de importación efectivos siguen siendo 1 MiB, 10 000 líneas, 64 KiB por línea y profundidad 32.
+
+## Candidato local para Windows
+
+El [issue #13](https://github.com/v1kz25/agent-failure-inspector/issues/13) prepara la revisión de `v0.1.0`. Desde un checkout limpio en Windows, ejecuta el script con PowerShell 7 en un entorno que permita scripts locales y con Go `1.27.4`, la versión verificada en CI. Si usas un SDK portátil, pasa la ruta a `go.exe` con `-GoExe`. La prueba del ejecutable extraído también se puede hacer desde Windows PowerShell 5.1.
+
+```powershell
+.\scripts\build-windows-preview.ps1
+```
+
+Cada ejecución crea un directorio nuevo en `dist/`. El ZIP contiene el ejecutable Windows x64, la [guía de prueba](WINDOWS-PREVIEW.md), cuatro fixtures sintéticos, los avisos del SDK y un manifiesto de los archivos. Compara también el SHA-256 del ZIP con su archivo contiguo. El script compila con `-trimpath`, sin metadatos Git y con `CGO_ENABLED=0`. Usa la biblioteca estándar y desactiva la descarga de módulos, la selección automática del SDK y la telemetría de Go durante la compilación. [Licencia de Go](https://go.dev/LICENSE).
+
+La revisión del candidato y la decisión sobre la licencia del proyecto preceden a cualquier publicación. La compilación local y su smoke se pueden hacer sin cuentas de agentes ni capturas privadas.
 
 ## Gitflow
 

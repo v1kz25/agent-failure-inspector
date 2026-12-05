@@ -1,0 +1,44 @@
+# Vista previa local para Windows
+
+El candidato `0.1.0-rc.1` es un ejecutable portátil para Windows 11 x64. Solo necesita PowerShell y los ejemplos incluidos. La licencia del proyecto queda pendiente de la decisión del propietario. El paquete local lleva la licencia y el aviso de patentes del SDK Go, cuya biblioteca estándar está incorporada en el ejecutable.
+
+## Probar el paquete
+
+Compara la suma SHA-256 del ZIP con el archivo `.zip.sha256` que lo acompaña. Extrae el ZIP en una carpeta local y abre PowerShell dentro de la carpeta que contiene el ejecutable. Ejecuta lo siguiente con los datos sintéticos incluidos.
+
+```powershell
+.\agent-failure-inspector.exe version
+.\agent-failure-inspector.exe compare --format markdown --left-version 0.172.0 --right-version 0.172.0 .\fixtures\codex-ok.jsonl.fixture .\fixtures\codex-retry.jsonl.fixture
+$LASTEXITCODE
+```
+
+La primera línea muestra `agent-failure-inspector 0.1.0-rc.1`. El informe Markdown identifica una divergencia observable y el código de salida es `1`. El informe indica posiciones y estados que conviene revisar. La causa permanece indeterminada.
+
+Como ejemplo de evidencia insuficiente, compara `fixtures/claude-retry.jsonl.fixture` consigo mismo. La captura incluye registros desconocidos y malformados. El informe indica `indeterminate` y devuelve el código `3` aunque los dos archivos sean idénticos.
+
+Para validar que los archivos extraídos coinciden con el manifiesto, ejecuta el siguiente bloque en la misma carpeta.
+
+```powershell
+Get-Content -LiteralPath .\SHA256SUMS.txt | ForEach-Object {
+    $expected, $file = $_ -split '  ', 2
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ine $expected) {
+        throw "SHA-256 distinto para $file"
+    }
+}
+```
+
+Las sumas detectan cambios de contenido. La procedencia se comprueba por separado.
+
+## Entradas, privacidad y límites
+
+La evidencia de compatibilidad consiste en fuentes públicas y fixtures sintéticos. Se ejercitan `codex exec --json` con versión `0.172.0` declarada por el usuario y el stream `claude -p --output-format stream-json --verbose` con versión `2.1.332` en la cabecera. La prueba es completamente local. La CLI abre solo los archivos indicados y jamás ejecuta sus instrucciones.
+
+Los límites son 1 MiB por entrada, 10 000 líneas físicas, 64 KiB por línea y profundidad JSON 32. Una cabecera o versión desconocida detiene la lectura. Los huecos, datos contradictorios y comparaciones entre familias dejan el diagnóstico indeterminado. El informe omite rutas, prompts, argumentos, resultados de texto libre e IDs. Los estados, códigos, conteos y posiciones todavía pueden revelar aspectos de la ejecución. Revisa cualquier informe antes de compartirlo.
+
+| Código | Resultado de `compare` |
+| --- | --- |
+| `0` | Coincidencia de señales observadas. |
+| `1` | Divergencia observable. |
+| `2` | Argumentos o formato de salida inválidos. |
+| `3` | Comparación indeterminada. |
+| `4` | Fallo al abrir, leer o escribir. |

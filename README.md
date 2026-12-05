@@ -23,6 +23,8 @@ go build -trimpath -o bin/agent-failure-inspector.exe ./cmd/agent-failure-inspec
 
 El ejemplo escribe un informe JSON y devuelve `1` porque se observa una divergencia. Los informes pueden generarse en Markdown con `--format markdown`. La [guía de desarrollo](docs/DEVELOPMENT.md#uso-de-la-cli) describe formatos, códigos y límites.
 
+La [guía de la vista previa para Windows](docs/WINDOWS-PREVIEW.md) explica cómo verificar y probar el ejecutable portátil con los ejemplos sintéticos. El [procedimiento local de compilación](docs/DEVELOPMENT.md#candidato-local-para-windows) genera el ZIP y sus sumas SHA-256.
+
 ## Alcance del MVP
 
 - importar traces locales de Codex y Claude Code con formatos verificados
