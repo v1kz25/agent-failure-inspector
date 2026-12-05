@@ -26,6 +26,7 @@ var (
 type source struct {
 	Format  trace.Format `json:"format"`
 	Version string       `json:"version"`
+	Stats   statistics   `json:"statistics"`
 }
 
 type reference struct {
@@ -78,7 +79,7 @@ type document struct {
 	Failures      []group    `json:"failures"`
 }
 
-// Render omits free text, input paths, identifiers, timestamps and the source bytes.
+// Render omits free text, input paths, identifiers, absolute timestamps and source bytes.
 // It returns no output when the format or either producer is unsupported.
 func Render(format Format, left, right normalize.Run) ([]byte, compare.Status, error) {
 	if format != JSON && format != Markdown {
@@ -104,7 +105,10 @@ func project(left, right normalize.Run) document {
 	result := compare.Compare(left, right)
 	doc := document{
 		SchemaVersion: 1,
-		Runs:          [2]source{{Format: left.Source, Version: left.ProducerVersion}, {Format: right.Source, Version: right.ProducerVersion}},
+		Runs: [2]source{
+			{Format: left.Source, Version: left.ProducerVersion, Stats: summarize(left.Events)},
+			{Format: right.Source, Version: right.ProducerVersion, Stats: summarize(right.Events)},
+		},
 		Comparison: comparison{
 			Status: result.Status, Reason: result.Reason, position: coordinates(result.Position),
 			MatchedResults: result.MatchedResults, TimestampPairs: result.Timing.TimestampPairs, ClockUncertain: result.Timing.Uncertain,

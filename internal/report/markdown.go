@@ -24,6 +24,23 @@ func markdown(doc document) []byte {
 	} else if view.ClockUncertain || view.TimestampPairs < 2 {
 		fmt.Fprintln(&output, "\nEvidencia temporal insuficiente.")
 	}
+	fmt.Fprintln(&output, "\n## Estadísticas de las capturas")
+	fmt.Fprintln(&output, "\n| Ejecución | Errores observados | Avisos de API con HTTP 408/504 | Avisos de API con código HTTP | Intervalo observado | Captura limitada |")
+	fmt.Fprintln(&output, "| --- | --- | --- | --- | --- | --- |")
+	for i, run := range doc.Runs {
+		stats := run.Stats
+		timeouts, span, limited := "desconocido", "desconocido", "no indicada"
+		if stats.APIHTTPTimeouts != nil {
+			timeouts = strconv.Itoa(*stats.APIHTTPTimeouts)
+		}
+		if stats.ObservedSpanMillis != nil {
+			span = fmt.Sprintf("%d ms", *stats.ObservedSpanMillis)
+		}
+		if stats.LimitedCapture {
+			limited = "sí"
+		}
+		fmt.Fprintf(&output, "| %d | %d | %s | %d | %s | %s |\n", i+1, stats.ObservedErrors, timeouts, stats.APIRetriesWithHTTPStatus, span, limited)
+	}
 	if len(doc.Failures) == 0 {
 		return output.Bytes()
 	}
