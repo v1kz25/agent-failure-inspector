@@ -1,0 +1,15 @@
+{
+  "format": "claude-stream",
+  "producerVersion": "2.1.332",
+  "records": [
+    {"line":1,"state":"recognized","type":"system/init"},
+    {"line":2,"state":"recognized","type":"assistant","tools":[{"index":1,"type":"tool_use"}]},
+    {"line":3,"state":"recognized","type":"user","tools":[{"index":1,"type":"tool_result","isError":true}]},
+    {"line":4,"state":"recognized","type":"assistant","tools":[{"index":1,"type":"tool_use"}]},
+    {"line":5,"state":"recognized","type":"user","tools":[{"index":1,"type":"tool_result","isError":false}]},
+    {"line":6,"state":"unknown"},
+    {"line":7,"state":"incomplete","type":"user"},
+    {"line":8,"state":"malformed","issue":"invalid-json"},
+    {"line":9,"state":"recognized","type":"result","resultError":false}
+  ]
+}

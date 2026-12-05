@@ -1,0 +1,53 @@
+package report
+
+import (
+	"bytes"
+	"fmt"
+	"strconv"
+)
+
+func markdown(doc document) []byte {
+	var output bytes.Buffer
+	view := doc.Comparison
+	fmt.Fprintln(&output, "# Comparación de trazas")
+	fmt.Fprintf(&output, "\nEstado **%s** (%s). Resultados alineados %d.\n", view.Status, view.Reason, view.MatchedResults)
+	fmt.Fprintln(&output, "La causa permanece indeterminada.")
+	fmt.Fprintln(&output, "\n| Ejecución | Fuente | Versión | Posición | Posibles reintentos | Avisos de API |")
+	fmt.Fprintln(&output, "| --- | --- | --- | --- | --- | --- |")
+	references := [2]*reference{view.Left, view.Right}
+	retries := [2]retryCounts{view.LeftRetries, view.RightRetries}
+	for i, run := range doc.Runs {
+		fmt.Fprintf(&output, "| %d | %s | %s | %s | %d | %d |\n", i+1, run.Format, run.Version, referenceText(references[i]), retries[i].Tool, retries[i].API)
+	}
+	if view.FirstOffset != nil {
+		fmt.Fprintf(&output, "\nPrimer desfase relativo de %d ms (%s frente a %s).\n", view.FirstOffset.Millis, referenceText(view.FirstOffset.Left), referenceText(view.FirstOffset.Right))
+	} else if view.ClockUncertain || view.TimestampPairs < 2 {
+		fmt.Fprintln(&output, "\nEvidencia temporal insuficiente.")
+	}
+	if len(doc.Failures) == 0 {
+		return output.Bytes()
+	}
+	fmt.Fprintln(&output, "\n## Errores observados")
+	fmt.Fprintln(&output, "\n| Grupo | Categoría | Ejecución | Evidencia | Código de salida |")
+	fmt.Fprintln(&output, "| --- | --- | --- | --- | --- |")
+	for index, group := range doc.Failures {
+		for _, item := range group.Occurrences {
+			code := "—"
+			if item.ExitCode != nil {
+				code = strconv.FormatInt(int64(*item.ExitCode), 10)
+			}
+			fmt.Fprintf(&output, "| %d | %s | %d | %s | %s |\n", index+1, group.Category, item.Run, referenceText(&item.Ref), code)
+		}
+	}
+	return output.Bytes()
+}
+
+func referenceText(ref *reference) string {
+	if ref == nil {
+		return "—"
+	}
+	if ref.Block == 0 {
+		return fmt.Sprintf("línea %d", ref.Line)
+	}
+	return fmt.Sprintf("línea %d, bloque %d", ref.Line, ref.Block)
+}

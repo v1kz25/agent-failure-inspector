@@ -1,6 +1,6 @@
 # Roadmap — agent-failure-inspector
 
-No hay implementación aún. Este plan es orientativo; cada fase requiere validar la anterior.
+La primera versión preliminar, `v0.1.0-rc.1`, contiene la CLI experimental de Windows validada con fixtures sintéticos. El plan para las siguientes versiones depende de las pruebas y del feedback.
 
 1. **Validación técnica / PoC**: validar el hueco real y dependencias
 2. **Configuración inicial**: crear base mínima verificable
@@ -11,7 +11,7 @@ No hay implementación aún. Este plan es orientativo; cada fase requiere valida
 
 ## Primeras tareas
 
-- Validar trazas reales de Codex y Claude Code y su seguridad
+- [Validar los formatos de trazas de Codex y Claude Code y su seguridad](TRACE-FORMATS-SPIKE.md)
 - Definir modelo mínimo de fallos y algoritmo de divergencia
 - Inicializar núcleo Go offline y tests
 - Crear adaptadores versionados y comparación read-only

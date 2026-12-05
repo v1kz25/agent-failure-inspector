@@ -1,6 +1,6 @@
 # agent-failure-inspector
 
-> Estado: planificación inicial. **Aún no hay MVP implementado**.
+> Estado: CLI local experimental, verificada con fixtures sintéticos. Consulta el [spike de formatos de trazas](docs/TRACE-FORMATS-SPIKE.md).
 
 Analizador local y privado de fallos en ejecuciones de agentes de programación.
 
@@ -12,7 +12,20 @@ Comparar ejecuciones de agentes, agrupar errores y localizar el punto de diverge
 
 Go + SQLite + TypeScript (interfaz web local sólo si el spike lo valida). La versión concreta y la idoneidad se validarán en el primer spike técnico.
 
-## MVP previsto
+## CLI local
+
+Desde la raíz, con Go 1.27 disponible en Windows:
+
+```powershell
+go build -trimpath -o bin/agent-failure-inspector.exe ./cmd/agent-failure-inspector
+.\bin\agent-failure-inspector.exe compare --left-version 0.172.0 --right-version 0.172.0 spikes/issue-1/fixtures/codex-ok.jsonl.fixture spikes/issue-1/fixtures/codex-retry.jsonl.fixture
+```
+
+El ejemplo escribe un informe JSON y devuelve `1` porque se observa una divergencia. Los informes pueden generarse en Markdown con `--format markdown`. La [guía de desarrollo](docs/DEVELOPMENT.md#uso-de-la-cli) describe formatos, códigos y límites.
+
+El ZIP portátil para Windows 11 x64 y su suma SHA-256 se distribuyen en las [versiones de GitHub](https://github.com/v1kz25/agent-failure-inspector/releases). La [guía de la vista previa para Windows](docs/WINDOWS-PREVIEW.md) explica cómo comprobarlo y probarlo con ejemplos sintéticos. El [procedimiento local de compilación](docs/DEVELOPMENT.md#candidato-local-para-windows) genera el mismo tipo de paquete.
+
+## Alcance del MVP
 
 - importar traces locales de Codex y Claude Code con formatos verificados
 - normalizar eventos esenciales y errores sin perder fuente raw
@@ -45,4 +58,4 @@ Formatos internos inestables, alta sensibilidad de logs, falsos diagnósticos y 
 
 ## Licencia
 
-**Pendiente de decisión.** Este repositorio se publica sin archivo LICENSE por ahora. Ser público en GitHub no otorga automáticamente permiso para copiar, modificar o redistribuir su contenido.
+El proyecto se distribuye bajo la [licencia MIT](LICENSE). El paquete de Windows incluye además la licencia y el aviso de patentes de Go.
