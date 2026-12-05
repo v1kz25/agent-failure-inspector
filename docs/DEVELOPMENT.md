@@ -68,6 +68,14 @@ La proyección conserva la presencia de salida y la referencia a los bytes del l
 
 En Windows 11 con Go `1.27.4` pasaron `go test -count=1 -v ./...`, `go vet ./...` y las 21 pruebas de regresión de Node.js. Los cuatro golden tests usan el corpus sintético de los adaptadores. La variante de éxito de Claude declara `is_error: false` para comprobar una señal equivalente a la de Codex. El fixture original conserva esa marca ausente y verifica `unknown`. También se probaron datos contradictorios, salida referenciada, marcas desordenadas y huecos que impiden inferir reintentos. La evidencia sigue limitada a las fuentes y fixtures del spike.
 
+## Comparación de ejecuciones
+
+El [issue #7](https://github.com/v1kz25/agent-failure-inspector/issues/7) compara dos ejecuciones normalizadas de la misma fuente y versión. Alinea un prefijo ordenado y empareja llamadas cuando coinciden la herramienta y la entrada exacta observada. Los resultados deben referirse a las dos llamadas ya emparejadas. Las huellas de entrada se usan solo en memoria. Si las operaciones dejan de alinearse o hay huecos, resultados ausentes, códigos asimétricos o evidencia ambigua, el resultado es `indeterminate` en la primera posición afectada.
+
+`divergent` señala el primer estado o código distinto entre resultados que pudieron alinearse. `equivalent` exige un resultado alineado y el fin de turno observado en ambas capturas. Un error terminal del stream interrumpe el prefijo. La equivalencia se limita a las señales representadas. Se cuentan los avisos de API y los posibles reintentos de herramienta de cada captura por separado. El primer desfase de tiempo relativo se calcula a partir de pares de marcas válidas del prefijo comparable. Los relojes ausentes o desordenados limitan esa medición. El desfase y los reintentos no determinan por sí mismos una divergencia ni una causa.
+
+En Windows 11 con Go `1.27.4` se verificaron los fixtures de Codex y Claude, resultados repetidos, reordenamiento, registros faltantes o adicionales, errores del stream y marcas temporales desordenadas con `go test -count=1 ./...` y `go vet ./...`.
+
 ## Gitflow
 
 - `main`: versiones estables; rama predeterminada. No trabajar directamente en ella después de la preparación inicial.

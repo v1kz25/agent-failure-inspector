@@ -134,6 +134,7 @@ func (n *normalizer) codexCommand(record trace.Record) {
 
 func (n *normalizer) start(record trace.Record, event Event, id string, input [32]byte) {
 	event.Kind = ToolCall
+	event.InputKey = &input
 	if _, duplicate := n.seen[id]; duplicate {
 		n.epoch++
 		event.Notes = append(event.Notes, "duplicate-call")

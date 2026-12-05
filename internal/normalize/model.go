@@ -57,6 +57,7 @@ type Event struct {
 	Retry           *Retry     `json:"retry,omitempty"`
 	Notes           []string   `json:"notes,omitempty"`
 	Tool            string     `json:"-"`
+	InputKey        *[32]byte  `json:"-"`
 }
 
 type Run struct {
