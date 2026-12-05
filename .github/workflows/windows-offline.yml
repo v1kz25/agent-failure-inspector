@@ -57,14 +57,28 @@ jobs:
           GOMEMLIMIT: '256MiB'
         run: go test -run '^$' -fuzz '^FuzzTraceToReport$' -fuzztime=5s -parallel=2 -timeout=90s ./internal/report
 
-      - name: Smoke compiled CLI
+      - name: Smoke packaged CLI
         shell: pwsh
         run: |
-          $binary = Join-Path $env:RUNNER_TEMP 'agent-failure-inspector.exe'
-          go build -trimpath -o $binary ./cmd/agent-failure-inspector
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $left = 'spikes/issue-1/fixtures/codex-ok.jsonl.fixture'
-          $right = 'spikes/issue-1/fixtures/codex-retry.jsonl.fixture'
+          $zip = ./scripts/build-windows-preview.ps1
+          $expected, $name = (Get-Content -LiteralPath "$($zip.FullName).sha256") -split '  ', 2
+          if ($name -ne $zip.Name -or (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash -ine $expected) {
+            throw 'Unexpected ZIP checksum'
+          }
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath $env:RUNNER_TEMP
+          Push-Location -LiteralPath (Join-Path $env:RUNNER_TEMP $zip.BaseName)
+          Get-Content -LiteralPath ./SHA256SUMS.txt | ForEach-Object {
+            $expected, $file = $_ -split '  ', 2
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ine $expected) {
+              throw 'Unexpected package file checksum'
+            }
+          }
+          $binary = './agent-failure-inspector.exe'
+          if ((& $binary version) -ne 'agent-failure-inspector 0.1.0-rc.1' -or $LASTEXITCODE -ne 0) {
+            throw 'Unexpected binary version'
+          }
+          $left = 'fixtures/codex-ok.jsonl.fixture'
+          $right = 'fixtures/codex-retry.jsonl.fixture'
           $before = (Get-FileHash -LiteralPath $right -Algorithm SHA256).Hash
           $PSNativeCommandUseErrorActionPreference = $false
           $output = @(& $binary compare --left-version 0.172.0 --right-version 0.172.0 $left $right) -join [Environment]::NewLine
@@ -74,4 +88,11 @@ jobs:
           if ($output.Contains('fixture.codex.invalid') -or (Get-FileHash -LiteralPath $right -Algorithm SHA256).Hash -ne $before) {
             throw 'Source data leaked or changed'
           }
+          $claude = 'fixtures/claude-retry.jsonl.fixture'
+          $output = @(& $binary compare $claude $claude) -join [Environment]::NewLine
+          if ($LASTEXITCODE -ne 3 -or ($output | ConvertFrom-Json).comparison.status -ne 'indeterminate' -or
+              $output.Contains('fixture.claude.invalid') -or $output.Contains('SYNTH_SECRET_CLAUDE_OPAQUE')) {
+            throw 'Unexpected result for a Claude trace with gaps'
+          }
+          Pop-Location
           exit 0

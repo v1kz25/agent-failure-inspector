@@ -19,7 +19,7 @@ const usage = `agent-failure-inspector
 
 check-fixture lee stdin. compare abre archivos locales y escribe el informe por stdout.`
 
-const version = "dev"
+var version = "dev"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
