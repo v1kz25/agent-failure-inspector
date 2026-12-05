@@ -1,6 +1,6 @@
 # Vista previa local para Windows
 
-El candidato `0.1.0-rc.1` es un ejecutable portátil para Windows 11 x64. Solo necesita PowerShell y los ejemplos incluidos. El paquete contiene la licencia MIT del proyecto en `LICENSE`, además de la licencia y el aviso de patentes del SDK Go, cuya biblioteca estándar está incorporada en el ejecutable.
+El candidato `0.2.0-rc.1` es un ejecutable portátil para Windows 11 x64. Solo necesita PowerShell y los ejemplos incluidos. El paquete contiene la licencia MIT del proyecto en `LICENSE`, además de la licencia y el aviso de patentes del SDK Go, cuya biblioteca estándar está incorporada en el ejecutable.
 
 ## Probar el paquete
 
@@ -12,7 +12,7 @@ Compara la suma SHA-256 del ZIP con el archivo `.zip.sha256` que lo acompaña. E
 $LASTEXITCODE
 ```
 
-La primera línea muestra `agent-failure-inspector 0.1.0-rc.1`. El informe Markdown identifica una divergencia observable y el código de salida es `1`. El informe indica posiciones y estados que conviene revisar. La causa permanece indeterminada.
+La primera línea muestra `agent-failure-inspector 0.2.0-rc.1`. El informe Markdown identifica una divergencia observable y el código de salida es `1`. En el ejemplo de Codex, la segunda captura muestra un error y un intervalo desconocido porque faltan marcas suficientes. El informe indica posiciones y estados que conviene revisar. La causa permanece indeterminada.
 
 Como ejemplo de evidencia insuficiente, compara `fixtures/claude-retry.jsonl.fixture` consigo mismo. La captura incluye registros desconocidos y malformados. El informe indica `indeterminate` y devuelve el código `3` aunque los dos archivos sean idénticos.
 

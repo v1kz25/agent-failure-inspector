@@ -118,7 +118,7 @@ El fuzzing de `FuzzTraceToReport` usa semillas sintéticas de las dos fuentes y 
 
 ## Candidato local para Windows
 
-El [issue #13](https://github.com/v1kz25/agent-failure-inspector/issues/13) prepara la revisión de `v0.1.0`. Desde un checkout limpio en Windows, ejecuta el script con PowerShell 7 en un entorno que permita scripts locales y con Go `1.27.4`, la versión verificada en CI. Si usas un SDK portátil, pasa la ruta a `go.exe` con `-GoExe`. La prueba del ejecutable extraído también se puede hacer desde Windows PowerShell 5.1.
+El paquete inicial del [issue #13](https://github.com/v1kz25/agent-failure-inspector/issues/13) se reutiliza para el candidato `v0.2.0-rc.1` del [issue #17](https://github.com/v1kz25/agent-failure-inspector/issues/17). La [matriz de compatibilidad](FORMAT-COMPATIBILITY.md) recoge los casos admitidos y rechazados. Desde un checkout limpio en Windows, ejecuta el script con PowerShell 7 en un entorno que permita scripts locales y con Go `1.27.4`, la versión verificada en CI. Si usas un SDK portátil, pasa la ruta a `go.exe` con `-GoExe`. La prueba del ejecutable extraído también se puede hacer desde Windows PowerShell 5.1.
 
 ```powershell
 .\scripts\build-windows-preview.ps1
