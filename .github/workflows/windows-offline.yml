@@ -74,3 +74,4 @@ jobs:
           if ($output.Contains('fixture.codex.invalid') -or (Get-FileHash -LiteralPath $right -Algorithm SHA256).Hash -ne $before) {
             throw 'Source data leaked or changed'
           }
+          exit 0
