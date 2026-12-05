@@ -67,7 +67,7 @@ func classifyCodexItem(item object, record *Record) {
 	case "in_progress", "completed", "failed", "declined":
 		var output *string
 		_ = json.Unmarshal(item["aggregated_output"], &output)
-		record.Command = &Command{ID: id, Status: status, ExitCode: exitCode, InputKey: sha256.Sum256([]byte(command)), HasOutput: output != nil}
+		record.Command = &Command{ID: id, Status: status, ExitCode: exitCode, InputKey: sha256.Sum256([]byte(command)), HasOutput: output != nil, OutputKey: textOutputKey(output)}
 		record.State = Recognized
 	default:
 		record.State = Unknown

@@ -64,7 +64,7 @@ func (n *normalizer) record(record trace.Record) {
 		n.codexCommand(record)
 	case len(record.Tools) > 0:
 		for _, tool := range record.Tools {
-			event := Event{Ref: Reference{Block: tool.Index}, Tool: tool.Name, HasOutput: tool.HasOutput}
+			event := Event{Ref: Reference{Block: tool.Index}, Tool: tool.Name, HasOutput: tool.HasOutput, OutputKey: tool.OutputKey}
 			if tool.Type == "tool_use" {
 				n.start(record, event, tool.ID, tool.InputKey)
 			} else {
@@ -124,6 +124,7 @@ func (n *normalizer) codexCommand(record trace.Record) {
 		n.emit(record, event)
 	case "item.completed":
 		event.Kind, event.HasOutput = ToolResult, command.HasOutput
+		event.OutputKey = command.OutputKey
 		event.Outcome = commandOutcome(command)
 		if event.Outcome == Unknown {
 			event.Notes = []string{"conflicting-command-result"}
@@ -164,6 +165,7 @@ func (n *normalizer) finish(record trace.Record, event Event, id string) {
 	if prior, exists := n.pending[id]; exists {
 		ref := n.run.Events[prior.index].Ref
 		event.CallRef, event.Tool = &ref, prior.tool
+		event.InputKey = &prior.input
 		delete(n.pending, id)
 		if event.Outcome == Error && len(n.pending) == 0 && !prior.parallel && prior.epoch == n.epoch {
 			n.lastError = &prior
@@ -184,6 +186,7 @@ func (n *normalizer) emit(record trace.Record, event Event) {
 	event.Ref.Line = record.Line
 	event.Timestamp = clone(record.Timestamp)
 	event.ExitCode = clone(event.ExitCode)
+	event.OutputKey = clone(event.OutputKey)
 	if record.InvalidTimestamp {
 		event.Notes = append(event.Notes, "invalid-timestamp")
 	}

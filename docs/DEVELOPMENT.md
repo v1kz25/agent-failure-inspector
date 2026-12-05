@@ -76,6 +76,12 @@ El [issue #7](https://github.com/v1kz25/agent-failure-inspector/issues/7) compar
 
 En Windows 11 con Go `1.27.4` se verificaron los fixtures de Codex y Claude, resultados repetidos, reordenamiento, registros faltantes o adicionales, errores del stream y marcas temporales desordenadas con `go test -count=1 ./...` y `go vet ./...`.
 
+## Firmas de errores
+
+El [issue #8](https://github.com/v1kz25/agent-failure-inspector/issues/8) agrupa errores de herramienta enlazados con la misma fuente, versión, herramienta, entrada y salida textual exactas. En Codex, además, el código de salida debe estar presente, ser distinto de cero y coincidir. En Claude, `is_error: true` acredita el error de herramienta y el texto permanece texto. Las firmas se calculan en memoria y los grupos muestran solo categoría, referencia, número de ejecución y código disponible.
+
+Una salida vacía, estructurada o ausente, un resultado huérfano o una clasificación incierta dejan cada error en un grupo individual. Los errores de turno y stream tienen categorías distintas y también quedan individuales. Las interrupciones con estado desconocido, declinaciones y avisos de reintento quedan fuera del recuento de errores. Una firma compartida describe coincidencia de evidencia. La causa permanece indeterminada.
+
 ## Gitflow
 
 - `main`: versiones estables; rama predeterminada. No trabajar directamente en ella después de la preparación inicial.

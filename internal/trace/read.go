@@ -4,9 +4,11 @@ package trace
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"io"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -40,21 +42,23 @@ var (
 )
 
 type Command struct {
-	ID        string   `json:"-"`
-	Status    string   `json:"status"`
-	ExitCode  *int32   `json:"exitCode,omitempty"`
-	InputKey  [32]byte `json:"-"`
-	HasOutput bool     `json:"-"`
+	ID        string    `json:"-"`
+	Status    string    `json:"status"`
+	ExitCode  *int32    `json:"exitCode,omitempty"`
+	InputKey  [32]byte  `json:"-"`
+	HasOutput bool      `json:"-"`
+	OutputKey *[32]byte `json:"-"`
 }
 
 type ToolBlock struct {
-	Index     int      `json:"index"`
-	Type      string   `json:"type"`
-	ID        string   `json:"-"`
-	Name      string   `json:"-"`
-	IsError   *bool    `json:"isError,omitempty"`
-	InputKey  [32]byte `json:"-"`
-	HasOutput bool     `json:"-"`
+	Index     int       `json:"index"`
+	Type      string    `json:"type"`
+	ID        string    `json:"-"`
+	Name      string    `json:"-"`
+	IsError   *bool     `json:"isError,omitempty"`
+	InputKey  [32]byte  `json:"-"`
+	HasOutput bool      `json:"-"`
+	OutputKey *[32]byte `json:"-"`
 }
 
 type APIRetry struct {
@@ -174,6 +178,14 @@ func identify(fields object) (Format, string) {
 }
 
 type object map[string]json.RawMessage
+
+func textOutputKey(text *string) *[32]byte {
+	if text == nil || strings.TrimSpace(*text) == "" {
+		return nil
+	}
+	key := sha256.Sum256([]byte(*text))
+	return &key
+}
 
 func (o object) text(key string) string {
 	var value string

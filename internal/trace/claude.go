@@ -98,7 +98,9 @@ func classifyClaudeBlocks(blocks []json.RawMessage, record *Record) {
 			}
 			content := block["content"]
 			hasOutput := len(content) > 0 && (content[0] == '"' || content[0] == '[')
-			tools = append(tools, ToolBlock{Index: index + 1, Type: kind, ID: id, IsError: isError, HasOutput: hasOutput})
+			var text *string
+			_ = json.Unmarshal(content, &text)
+			tools = append(tools, ToolBlock{Index: index + 1, Type: kind, ID: id, IsError: isError, HasOutput: hasOutput, OutputKey: textOutputKey(text)})
 		case "text", "thinking", "redacted_thinking":
 			// These documented blocks carry no tool result.
 		default:
