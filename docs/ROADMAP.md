@@ -1,6 +1,6 @@
 # Roadmap — agent-failure-inspector
 
-El MVP está pendiente. Este plan es orientativo y cada fase requiere validar la anterior.
+La primera versión preliminar, `v0.1.0-rc.1`, contiene la CLI experimental de Windows validada con fixtures sintéticos. El plan para las siguientes versiones depende de las pruebas y del feedback.
 
 1. **Validación técnica / PoC**: validar el hueco real y dependencias
 2. **Configuración inicial**: crear base mínima verificable

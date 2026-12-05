@@ -1,6 +1,6 @@
 # Vista previa local para Windows
 
-El candidato `0.1.0-rc.1` es un ejecutable portátil para Windows 11 x64. Solo necesita PowerShell y los ejemplos incluidos. La licencia del proyecto queda pendiente de la decisión del propietario. El paquete local lleva la licencia y el aviso de patentes del SDK Go, cuya biblioteca estándar está incorporada en el ejecutable.
+El candidato `0.1.0-rc.1` es un ejecutable portátil para Windows 11 x64. Solo necesita PowerShell y los ejemplos incluidos. El paquete contiene la licencia MIT del proyecto en `LICENSE`, además de la licencia y el aviso de patentes del SDK Go, cuya biblioteca estándar está incorporada en el ejecutable.
 
 ## Probar el paquete
 

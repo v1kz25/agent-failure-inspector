@@ -118,9 +118,9 @@ El [issue #13](https://github.com/v1kz25/agent-failure-inspector/issues/13) prep
 .\scripts\build-windows-preview.ps1
 ```
 
-Cada ejecución crea un directorio nuevo en `dist/`. El ZIP contiene el ejecutable Windows x64, la [guía de prueba](WINDOWS-PREVIEW.md), cuatro fixtures sintéticos, los avisos del SDK y un manifiesto de los archivos. Compara también el SHA-256 del ZIP con su archivo contiguo. El script compila con `-trimpath`, sin metadatos Git y con `CGO_ENABLED=0`. Usa la biblioteca estándar y desactiva la descarga de módulos, la selección automática del SDK y la telemetría de Go durante la compilación. [Licencia de Go](https://go.dev/LICENSE).
+Cada ejecución crea un directorio nuevo en `dist/`. El ZIP contiene el ejecutable Windows x64, la [guía de prueba](WINDOWS-PREVIEW.md), cuatro fixtures sintéticos, la [licencia MIT del proyecto](../LICENSE), los avisos del SDK y un manifiesto de los archivos. Compara también el SHA-256 del ZIP con su archivo contiguo. El script compila con `-trimpath`, sin metadatos Git y con `CGO_ENABLED=0`. Usa la biblioteca estándar y desactiva la descarga de módulos, la selección automática del SDK y la telemetría de Go durante la compilación. [Licencia de Go](https://go.dev/LICENSE).
 
-La revisión del candidato y la decisión sobre la licencia del proyecto preceden a cualquier publicación. La compilación local y su smoke se pueden hacer sin cuentas de agentes ni capturas privadas.
+La revisión del candidato precede a la publicación. La compilación local y su smoke se pueden hacer sin cuentas de agentes ni capturas privadas.
 
 ## Gitflow
 
