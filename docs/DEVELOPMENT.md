@@ -88,6 +88,12 @@ El [issue #9](https://github.com/v1kz25/agent-failure-inspector/issues/9) aplica
 
 La generación es local y determinista. Un formato de exportación, fuente, versión o esquema desconocidos producen un error fijo sin informe parcial. El Markdown contiene únicamente etiquetas generadas por el programa y campos numéricos o controlados. La suite comprueba que las rutas, tokens, enlaces y etiquetas HTML de los fixtures quedan fuera de ambos formatos.
 
+El [issue #15](https://github.com/v1kz25/agent-failure-inspector/issues/15) añade `runs[].statistics` al JSON y una tabla al Markdown. `observedErrors` cuenta eventos de error observados, que pueden describir distintos momentos de un mismo incidente. Los avisos de API y posibles reintentos de herramienta siguen separados en la comparación. Cuando el stream tiene huecos, resultados desconocidos, evidencia ambigua o falta un límite de captura, `limitedCapture` indica que los conteos observados pueden omitir eventos. Su ausencia solo indica que esas limitaciones no se detectaron en el subconjunto leído.
+
+`apiHttpTimeouts` cuenta avisos de reintento con código HTTP 408 o 504 dentro de los `apiRetriesWithHttpStatus` avisos con código conocido. Si ningún aviso trae código, el resultado es `null` en JSON y «desconocido» en Markdown. Un texto que diga que hubo un timeout, un código de proceso o un aviso de API sin código no acredita un timeout de herramienta o de conexión. [Avisos de Claude Code](https://code.claude.com/docs/en/headless#handle-api-retries) · [Semántica de HTTP 408 y 504](https://www.rfc-editor.org/rfc/rfc9110.html#section-15).
+
+`observedSpanMillis` es el intervalo entre la primera y la última marca observada de registros distintos. Se exige un inicio de sesión, un resultado terminal conocido y marcas ordenadas sin huecos ni ambigüedad detectada. El intervalo puede ser cero y queda desconocido si falta evidencia o el reloj retrocede. Los formatos actuales carecen de marcas comprobadas para ambos límites, así que el intervalo describe solo el tramo observado. Las marcas absolutas quedan fuera del informe.
+
 ## Uso de la CLI
 
 El [issue #10](https://github.com/v1kz25/agent-failure-inspector/issues/10) integra los lectores, el modelo y los informes. `help` muestra el uso y `version` identifica las compilaciones de desarrollo como `dev`. La [prueba del README](../README.md#cli-local) usa archivos sintéticos. Coloca las opciones antes de las dos rutas. Codex requiere `--left-version` o `--right-version` en el lado correspondiente. El lector de Claude usa la versión de su cabecera.
