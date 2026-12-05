@@ -23,7 +23,7 @@ go build -trimpath -o bin/agent-failure-inspector.exe ./cmd/agent-failure-inspec
 
 El ejemplo escribe un informe JSON y devuelve `1` porque se observa una divergencia. Los informes pueden generarse en Markdown con `--format markdown`. La [guía de desarrollo](docs/DEVELOPMENT.md#uso-de-la-cli) describe formatos, códigos y límites.
 
-La [guía de la vista previa para Windows](docs/WINDOWS-PREVIEW.md) explica cómo verificar y probar el ejecutable portátil con los ejemplos sintéticos. El [procedimiento local de compilación](docs/DEVELOPMENT.md#candidato-local-para-windows) genera el ZIP y sus sumas SHA-256.
+El ZIP portátil para Windows 11 x64 y su suma SHA-256 se distribuyen en las [versiones de GitHub](https://github.com/v1kz25/agent-failure-inspector/releases). La [guía de la vista previa para Windows](docs/WINDOWS-PREVIEW.md) explica cómo comprobarlo y probarlo con ejemplos sintéticos. El [procedimiento local de compilación](docs/DEVELOPMENT.md#candidato-local-para-windows) genera el mismo tipo de paquete.
 
 ## Alcance del MVP
 
@@ -58,4 +58,4 @@ Formatos internos inestables, alta sensibilidad de logs, falsos diagnósticos y 
 
 ## Licencia
 
-**Pendiente de decisión.** Este repositorio se publica sin archivo LICENSE por ahora. Ser público en GitHub no otorga automáticamente permiso para copiar, modificar o redistribuir su contenido.
+El proyecto se distribuye bajo la [licencia MIT](LICENSE). El paquete de Windows incluye además la licencia y el aviso de patentes de Go.

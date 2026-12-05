@@ -51,6 +51,7 @@ try {
 
 $files = [ordered]@{
     'README.md'      = Join-Path $repo 'docs/WINDOWS-PREVIEW.md'
+    'LICENSE'        = Join-Path $repo 'LICENSE'
     'GO-LICENSE.txt' = Join-Path $goRoot 'LICENSE'
     'GO-PATENTS.txt' = Join-Path $goRoot 'PATENTS'
 }
