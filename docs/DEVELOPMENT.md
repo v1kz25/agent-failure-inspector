@@ -88,6 +88,22 @@ El [issue #9](https://github.com/v1kz25/agent-failure-inspector/issues/9) aplica
 
 La generación es local y determinista. Un formato de exportación, fuente, versión o esquema desconocidos producen un error fijo sin informe parcial. El Markdown contiene únicamente etiquetas generadas por el programa y campos numéricos o controlados. La suite comprueba que las rutas, tokens, enlaces y etiquetas HTML de los fixtures quedan fuera de ambos formatos.
 
+## Uso de la CLI
+
+El [issue #10](https://github.com/v1kz25/agent-failure-inspector/issues/10) integra los lectores, el modelo y los informes. `help` muestra el uso y `version` identifica la compilación como `dev`. La [prueba del README](../README.md#cli-local) usa archivos sintéticos. Coloca las opciones antes de las dos rutas. Codex requiere `--left-version` o `--right-version` en el lado correspondiente. El lector de Claude usa la versión de su cabecera.
+
+`compare` escribe el informe UTF-8 en stdout. Los diagnósticos operativos se envían a stderr sin los argumentos o contenido de entrada. En Windows se aceptan archivos regulares en unidades locales y se rechazan unidades remotas, rutas UNC, dispositivos, flujos alternativos y enlaces o puntos de reanálisis de la ruta. Los archivos se abren en modo de lectura. Los límites de tamaño y profundidad son los de los adaptadores. La comparación entre familias distintas conserva la incertidumbre documentada.
+
+| Código de `compare` | Significado |
+| --- | --- |
+| `0` | Coincidencia de señales observadas. |
+| `1` | Divergencia observable. |
+| `2` | Argumentos o formato de salida inválidos. |
+| `3` | Comparación indeterminada, con informe. |
+| `4` | Fallo al abrir, leer o escribir. |
+
+En Windows 11 con Go `1.27.4` pasaron `go test -count=1 ./...`, `go vet ./...` y la prueba del ejecutable compilado. El ejemplo del README devolvió divergencia y código `1`, con el archivo intacto. Los tests del proceso cubrieron ambos formatos de informe, los cinco códigos y el rechazo de un punto de unión de Windows. La prueba que crea enlaces simbólicos se omitió por falta de ese permiso local.
+
 ## Gitflow
 
 - `main`: versiones estables; rama predeterminada. No trabajar directamente en ella después de la preparación inicial.
