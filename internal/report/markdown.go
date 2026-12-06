@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"fmt"
 	"strconv"
+
+	"github.com/v1kz25/agent-failure-inspector/internal/compare"
 )
 
 func markdown(doc document) []byte {
@@ -11,6 +13,12 @@ func markdown(doc document) []byte {
 	view := doc.Comparison
 	fmt.Fprintln(&output, "# Comparación de trazas")
 	fmt.Fprintf(&output, "\nEstado **%s** (%s). Resultados alineados %d.\n", view.Status, view.Reason, view.MatchedResults)
+	switch view.Reason {
+	case compare.ReasonDifferentOutcome:
+		fmt.Fprintln(&output, "Dos resultados alineados muestran estados distintos.")
+	case compare.ReasonUnalignedOperations:
+		fmt.Fprintln(&output, "La evidencia de las llamadas es insuficiente para confirmar un emparejamiento.")
+	}
 	fmt.Fprintln(&output, "La causa permanece indeterminada.")
 	fmt.Fprintln(&output, "\n| Ejecución | Fuente | Versión | Posición | Posibles reintentos | Avisos de API |")
 	fmt.Fprintln(&output, "| --- | --- | --- | --- | --- | --- |")

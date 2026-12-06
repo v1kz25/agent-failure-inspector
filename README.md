@@ -1,6 +1,6 @@
 # agent-failure-inspector
 
-> Estado: CLI local experimental, verificada con fixtures sintéticos. Consulta el [spike de formatos de trazas](docs/TRACE-FORMATS-SPIKE.md).
+> Estado: CLI local experimental, verificada con fixtures sintéticos y capturas controladas de Codex. Consulta la [matriz de formatos](docs/FORMAT-COMPATIBILITY.md).
 
 Analizador local y privado de fallos en ejecuciones de agentes de programación.
 
