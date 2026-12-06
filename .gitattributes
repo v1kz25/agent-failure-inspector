@@ -1,0 +1,5 @@
+*.go text eol=lf
+go.mod text eol=lf
+LICENSE text eol=lf
+docs/WINDOWS-PREVIEW.md text eol=lf
+spikes/issue-1/fixtures/*.fixture text eol=lf

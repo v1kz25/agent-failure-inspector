@@ -29,6 +29,8 @@ Get-Content -LiteralPath .\SHA256SUMS.txt | ForEach-Object {
 
 Las sumas detectan cambios de contenido. La procedencia se comprueba por separado.
 
+El informe identifica la versión de productor que pudo leer. Si cambia el productor y la CLI devuelve 4 por versión no admitida, comprueba los formatos en la documentación de la entrega. Para repetir el análisis usa una captura ya disponible de una versión admitida y conserva declarada su versión original.
+
 ## Entradas, privacidad y límites
 
 La evidencia de compatibilidad consiste en fuentes públicas y fixtures sintéticos. Se ejercitan `codex exec --json` con versión `0.172.0` declarada por el usuario y el stream `claude -p --output-format stream-json --verbose` con versión `2.1.332` en la cabecera. La prueba es completamente local. La CLI abre solo los archivos indicados y jamás ejecuta sus instrucciones.
