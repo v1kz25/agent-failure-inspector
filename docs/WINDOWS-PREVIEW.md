@@ -1,6 +1,6 @@
-# Vista previa local para Windows
+# Paquete local para Windows
 
-El candidato `0.2.0-rc.1` es un ejecutable portátil para Windows 11 x64. Solo necesita PowerShell y los ejemplos incluidos. El paquete contiene la licencia MIT del proyecto en `LICENSE`, además de la licencia y el aviso de patentes del SDK Go, cuya biblioteca estándar está incorporada en el ejecutable.
+El paquete `1.0.0` contiene un ejecutable portátil para Windows 11 x64. Para la prueba solo necesitas PowerShell y los ejemplos incluidos. El paquete contiene la licencia MIT del proyecto en `LICENSE`, además de la licencia y el aviso de patentes del SDK Go, cuya biblioteca estándar está incorporada en el ejecutable.
 
 ## Probar el paquete
 
@@ -12,7 +12,9 @@ Compara la suma SHA-256 del ZIP con el archivo `.zip.sha256` que lo acompaña. E
 $LASTEXITCODE
 ```
 
-La primera línea muestra `agent-failure-inspector 0.2.0-rc.1`. El informe Markdown identifica una divergencia observable y el código de salida es `1`. En el ejemplo de Codex, la segunda captura muestra un error y un intervalo desconocido porque faltan marcas suficientes. El informe indica posiciones y estados que conviene revisar. La causa permanece indeterminada.
+La primera línea muestra `agent-failure-inspector 1.0.0`. El informe Markdown identifica una divergencia en la línea 4 y el código de salida es `1`. La segunda captura muestra el código 7 de la herramienta y un intervalo desconocido porque faltan marcas suficientes. La causa permanece indeterminada.
+
+Como parte de la revisión de privacidad, comprueba que el informe muestra las posiciones, estados y códigos esperados. Los fixtures contienen marcadores ficticios como `fixture.codex.invalid`. Ese marcador, las rutas y el texto de la herramienta deben quedar fuera del informe.
 
 Como ejemplo de evidencia insuficiente, compara `fixtures/claude-retry.jsonl.fixture` consigo mismo. La captura incluye registros desconocidos y malformados. El informe indica `indeterminate` y devuelve el código `3` aunque los dos archivos sean idénticos.
 
@@ -33,7 +35,7 @@ El informe identifica la versión de productor que pudo leer. Si cambia el produ
 
 ## Entradas, privacidad y límites
 
-La evidencia de compatibilidad consiste en fuentes públicas y fixtures sintéticos. Se ejercitan `codex exec --json` con versión `0.172.0` declarada por el usuario y el stream `claude -p --output-format stream-json --verbose` con versión `2.1.332` en la cabecera. La prueba es completamente local. La CLI abre solo los archivos indicados y jamás ejecuta sus instrucciones.
+Las entradas admitidas son `codex exec --json` de `0.172.0` y `0.174.0-alpha.17`, declaradas por el usuario, y el stream `claude -p --output-format stream-json --verbose` de `2.1.332`, identificada por la cabecera. La evidencia combina fuentes públicas y fixtures sintéticos. Para Codex `0.174.0-alpha.17` también se verificaron cuatro capturas controladas de comandos y mensajes de texto. La CLI abre los archivos indicados en local y los trata como datos.
 
 Los límites son 1 MiB por entrada, 10 000 líneas físicas, 64 KiB por línea y profundidad JSON 32. Una cabecera o versión desconocida detiene la lectura. Los huecos, datos contradictorios y comparaciones entre familias dejan el diagnóstico indeterminado. El informe omite rutas, prompts, argumentos, resultados de texto libre e IDs. Los estados, códigos, conteos y posiciones todavía pueden revelar aspectos de la ejecución. Revisa cualquier informe antes de compartirlo.
 
