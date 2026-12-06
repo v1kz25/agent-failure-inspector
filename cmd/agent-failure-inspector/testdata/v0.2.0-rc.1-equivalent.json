@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "format": "codex-exec",
+      "version": "0.172.0",
+      "statistics": {
+        "observedErrors": 0,
+        "apiRetriesWithHttpStatus": 0,
+        "apiHttpTimeouts": null,
+        "observedSpanMillis": null,
+        "limitedCapture": false
+      }
+    },
+    {
+      "format": "codex-exec",
+      "version": "0.172.0",
+      "statistics": {
+        "observedErrors": 0,
+        "apiRetriesWithHttpStatus": 0,
+        "apiHttpTimeouts": null,
+        "observedSpanMillis": null,
+        "limitedCapture": false
+      }
+    }
+  ],
+  "comparison": {
+    "status": "equivalent",
+    "reason": "same-observed-results",
+    "matchedResults": 2,
+    "leftRetries": {
+      "possibleTool": 0,
+      "api": 0
+    },
+    "rightRetries": {
+      "possibleTool": 0,
+      "api": 0
+    },
+    "timestampPairs": 0,
+    "clockUncertain": false
+  },
+  "failures": []
+}

@@ -60,6 +60,14 @@ func (n *normalizer) record(record trace.Record) {
 			reason = string(record.State) + "-record"
 		}
 		n.gap(record, reason)
+	case record.AgentMessageID != "":
+		if _, duplicate := n.seen[record.AgentMessageID]; duplicate {
+			n.gap(record, "duplicate-item-id")
+			return
+		}
+		n.seen[record.AgentMessageID] = struct{}{}
+		n.lastError = nil
+		n.emit(record, Event{Kind: AgentMessage})
 	case record.Command != nil:
 		n.codexCommand(record)
 	case len(record.Tools) > 0:

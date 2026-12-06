@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "format": "claude-stream",
+      "version": "2.1.332",
+      "statistics": {
+        "observedErrors": 0,
+        "apiRetriesWithHttpStatus": 0,
+        "apiHttpTimeouts": null,
+        "observedSpanMillis": null,
+        "limitedCapture": true
+      }
+    },
+    {
+      "format": "claude-stream",
+      "version": "2.1.332",
+      "statistics": {
+        "observedErrors": 1,
+        "apiRetriesWithHttpStatus": 0,
+        "apiHttpTimeouts": null,
+        "observedSpanMillis": null,
+        "limitedCapture": true
+      }
+    }
+  ],
+  "comparison": {
+    "status": "indeterminate",
+    "reason": "outcome-unavailable",
+    "left": {
+      "line": 3,
+      "block": 1
+    },
+    "right": {
+      "line": 3,
+      "block": 1
+    },
+    "matchedResults": 0,
+    "leftRetries": {
+      "possibleTool": 0,
+      "api": 0
+    },
+    "rightRetries": {
+      "possibleTool": 1,
+      "api": 0
+    },
+    "timestampPairs": 0,
+    "clockUncertain": false
+  },
+  "failures": [
+    {
+      "category": "tool-error",
+      "occurrences": [
+        {
+          "run": 2,
+          "ref": {
+            "line": 3,
+            "block": 1
+          }
+        }
+      ]
+    }
+  ]
+}

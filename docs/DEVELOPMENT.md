@@ -46,9 +46,10 @@ El [issue #4](https://github.com/v1kz25/agent-failure-inspector/issues/4) añade
 | Entrada candidata | Versión aceptada por el adaptador | Evidencia comprobada |
 | --- | --- | --- |
 | `codex exec --json` | `0.172.0`, declarada por el llamador porque el stream carece de ese campo | Tipos y emisor públicos fijados por el spike. Golden tests con fixtures sintéticos. |
+| `codex exec --json` | `0.174.0-alpha.17`, declarada por el llamador | Cuatro capturas controladas en Windows y regresión con fixtures sintéticos. [Alcance de la verificación](FORMAT-COMPATIBILITY.md#verificación-local-del-issue-14). |
 | `claude -p --output-format stream-json --verbose` | `2.1.332`, declarada en `system/init` | Formato público y comportamiento contrastado con el SDK público. Golden tests con fixtures sintéticos. |
 
-La tabla describe la compatibilidad comprobada por los fixtures. El intento de generar una captura con Codex `0.173.0-alpha.4.1` y un simulador local agotó el tiempo de espera antes de la primera petición. La validación del código se reproduce con datos sintéticos, sin sesiones privadas, credenciales ni cuota. [Fuentes y límites del spike](TRACE-FORMATS-SPIKE.md#matriz-de-fuentes).
+El intento de generar una captura con Codex `0.173.0-alpha.4.1` y un simulador local agotó el tiempo de espera antes de la primera petición. La suite del repositorio se reproduce con datos sintéticos, sin leer las capturas controladas ni usar credenciales o cuota. [Fuentes y límites del spike](TRACE-FORMATS-SPIKE.md#matriz-de-fuentes).
 
 La primera línea no vacía debe identificar el productor. Versiones desconocidas, discrepancias de versión y cabeceras mezcladas abortan la lectura. Una vez identificada la fuente, se devuelve una entrada por registro físico no vacío. Los registros desconocidos e incompletos conservan su número de línea y sus bytes en el contenedor interno. Las líneas rechazadas por UTF-8, sintaxis, claves duplicadas, profundidad superior a 32 o longitud llevan solo un código fijo. Un objeto completo al final puede carecer de LF. Un final inválido sin LF se marca como posible truncado. Los límites de archivo y de líneas abortan la lectura, y la cancelación se comprueba entre lecturas.
 
@@ -74,6 +75,8 @@ El [issue #7](https://github.com/v1kz25/agent-failure-inspector/issues/7) compar
 
 `divergent` señala el primer estado o código distinto entre resultados que pudieron alinearse. `equivalent` exige un resultado alineado y el fin de turno observado en ambas capturas. Un error terminal del stream interrumpe el prefijo. La equivalencia se limita a las señales representadas. Se cuentan los avisos de API y los posibles reintentos de herramienta de cada captura por separado. El primer desfase de tiempo relativo se calcula a partir de pares de marcas válidas del prefijo comparable. Los relojes ausentes o desordenados limitan esa medición. El desfase y los reintentos no determinan por sí mismos una divergencia ni una causa.
 
+El [issue #14](https://github.com/v1kz25/agent-failure-inspector/issues/14) reconoce `item.completed` de tipo `agent_message` en Codex cuando el elemento contiene únicamente `id`, `type` y `text`, con identificador válido y texto de tipo string. Se conserva la referencia y el texto queda fuera de las exportaciones. Esos mensajes se omiten al alinear resultados, aunque una narración entre el fallo y la siguiente llamada interrumpe la inferencia de reintento. Un identificador duplicado, una forma de mensaje inesperada u otro tipo de evento desconocido conserva la incertidumbre. Se sigue comparando la entrada exacta del comando. Los mensajes de razonamiento y otras clases de herramientas quedan fuera de esta ampliación. [Matriz de observaciones y regresiones](FORMAT-COMPATIBILITY.md#verificación-local-del-issue-14).
+
 En Windows 11 con Go `1.27.4` se verificaron los fixtures de Codex y Claude, resultados repetidos, reordenamiento, registros faltantes o adicionales, errores del stream y marcas temporales desordenadas con `go test -count=1 ./...` y `go vet ./...`.
 
 ## Firmas de errores
@@ -98,6 +101,8 @@ El [issue #15](https://github.com/v1kz25/agent-failure-inspector/issues/15) aña
 
 El [issue #10](https://github.com/v1kz25/agent-failure-inspector/issues/10) integra los lectores, el modelo y los informes. `help` muestra el uso y `version` identifica las compilaciones de desarrollo como `dev`. La [prueba del README](../README.md#cli-local) usa archivos sintéticos. Coloca las opciones antes de las dos rutas. Codex requiere `--left-version` o `--right-version` en el lado correspondiente. El lector de Claude usa la versión de su cabecera.
 
+El [contrato público de la CLI y JSON](CLI-CONTRACT.md) fija la interpretación de los campos, los códigos de salida y la política de migración del [issue #18](https://github.com/v1kz25/agent-failure-inspector/issues/18).
+
 `compare` escribe el informe UTF-8 en stdout. Los diagnósticos operativos se envían a stderr sin los argumentos o contenido de entrada. En Windows se aceptan archivos regulares en unidades locales y se rechazan unidades remotas, rutas UNC, dispositivos, flujos alternativos y enlaces o puntos de reanálisis de la ruta. Los archivos se abren en modo de lectura. Los límites de tamaño y profundidad son los de los adaptadores. La comparación entre familias distintas conserva la incertidumbre documentada.
 
 | Código de `compare` | Significado |
@@ -112,19 +117,23 @@ En Windows 11 con Go `1.27.4` pasaron `go test -count=1 ./...`, `go vet ./...` y
 
 ## CI y pruebas de seguridad
 
+La [verificación de privacidad y límites](PRIVACY-VERIFICATION.md) describe la cobertura de las pruebas por superficie y las limitaciones de las exportaciones.
+
 El [issue #11](https://github.com/v1kz25/agent-failure-inspector/issues/11) configura un runner estándar `windows-2025` para el repositorio público, con las acciones MIT de checkout y Go fijadas por commit. El job verifica la visibilidad antes de solicitar el runner. Las pruebas, el análisis con `go vet` y el smoke se ejecutan sin proveedor de modelos, credenciales de agentes ni descargas del módulo. La preparación de la VM obtiene el código y el SDK. El workflow usa permisos de lectura, telemetría de Go desactivada y ningún artefacto publicado. [Coste de runners estándar en repositorios públicos](https://docs.github.com/en/actions/concepts/billing-and-usage).
 
 El fuzzing de `FuzzTraceToReport` usa semillas sintéticas de las dos fuentes y comprueba límites, orden, inmutabilidad y salida sin canarios. En CI se limita a cinco segundos de fuzzing, dos trabajadores, un timeout de 90 segundos y un objetivo de memoria de 256 MiB para el runtime de Go. El objetivo de memoria es orientativo. Los límites de importación efectivos siguen siendo 1 MiB, 10 000 líneas, 64 KiB por línea y profundidad 32.
 
 ## Candidato local para Windows
 
-El paquete inicial del [issue #13](https://github.com/v1kz25/agent-failure-inspector/issues/13) se reutiliza para el candidato `v0.2.0-rc.1` del [issue #17](https://github.com/v1kz25/agent-failure-inspector/issues/17). La [matriz de compatibilidad](FORMAT-COMPATIBILITY.md) recoge los casos admitidos y rechazados. Desde un checkout limpio en Windows, ejecuta el script con PowerShell 7 en un entorno que permita scripts locales y con Go `1.27.4`, la versión verificada en CI. Si usas un SDK portátil, pasa la ruta a `go.exe` con `-GoExe`. La prueba del ejecutable extraído también se puede hacer desde Windows PowerShell 5.1.
+El [issue #21](https://github.com/v1kz25/agent-failure-inspector/issues/21) usa el procedimiento de compilación reproducible para preparar `v1.0.0`. La [matriz de compatibilidad](FORMAT-COMPATIBILITY.md) recoge los casos admitidos y rechazados. Desde un checkout limpio en Windows, ejecuta el script con PowerShell 7 en un entorno que permita scripts locales y con Go `1.27.4`, la versión verificada en CI. Si usas un SDK portátil, pasa la ruta a `go.exe` con `-GoExe`. La prueba del ejecutable extraído también se puede hacer desde Windows PowerShell 5.1.
 
 ```powershell
 .\scripts\build-windows-preview.ps1
 ```
 
 Cada ejecución crea un directorio nuevo en `dist/`. El ZIP contiene el ejecutable Windows x64, la [guía de prueba](WINDOWS-PREVIEW.md), cuatro fixtures sintéticos, la [licencia MIT del proyecto](../LICENSE), los avisos del SDK y un manifiesto de los archivos. Compara también el SHA-256 del ZIP con su archivo contiguo. El script compila con `-trimpath`, sin metadatos Git y con `CGO_ENABLED=0`. Usa la biblioteca estándar y desactiva la descarga de módulos, la selección automática del SDK y la telemetría de Go durante la compilación. [Licencia de Go](https://go.dev/LICENSE).
+
+El [issue #20](https://github.com/v1kz25/agent-failure-inspector/issues/20) fija los finales de línea de las entradas de compilación y del material empaquetado. El ZIP escribe las entradas en orden fijo con fecha y atributos constantes. Para comprobar reproducibilidad, usa dos checkouts nuevos del mismo commit en Windows con el mismo SDK Go y versión de PowerShell 7. Compila en ambas carpetas y compara el SHA-256 del ejecutable y del ZIP. La CI vuelve a generar el paquete, compara ambos ZIP y prueba el ejecutable de un ZIP extraído.
 
 La revisión del candidato precede a la publicación. La compilación local y su smoke se pueden hacer sin cuentas de agentes ni capturas privadas.
 

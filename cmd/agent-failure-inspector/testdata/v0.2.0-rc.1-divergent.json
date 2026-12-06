@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "format": "codex-exec",
+      "version": "0.172.0",
+      "statistics": {
+        "observedErrors": 0,
+        "apiRetriesWithHttpStatus": 0,
+        "apiHttpTimeouts": null,
+        "observedSpanMillis": null,
+        "limitedCapture": false
+      }
+    },
+    {
+      "format": "codex-exec",
+      "version": "0.172.0",
+      "statistics": {
+        "observedErrors": 1,
+        "apiRetriesWithHttpStatus": 0,
+        "apiHttpTimeouts": null,
+        "observedSpanMillis": null,
+        "limitedCapture": true
+      }
+    }
+  ],
+  "comparison": {
+    "status": "divergent",
+    "reason": "different-outcome",
+    "left": {
+      "line": 4
+    },
+    "right": {
+      "line": 4
+    },
+    "matchedResults": 0,
+    "leftRetries": {
+      "possibleTool": 0,
+      "api": 0
+    },
+    "rightRetries": {
+      "possibleTool": 1,
+      "api": 0
+    },
+    "timestampPairs": 0,
+    "clockUncertain": false
+  },
+  "failures": [
+    {
+      "category": "command-exit",
+      "occurrences": [
+        {
+          "run": 2,
+          "ref": {
+            "line": 4
+          },
+          "exitCode": 7
+        }
+      ]
+    }
+  ]
+}

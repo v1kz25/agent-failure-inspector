@@ -18,6 +18,7 @@ const (
 	ToolCall     Kind = "tool-call"
 	ToolUpdate   Kind = "tool-update"
 	ToolResult   Kind = "tool-result"
+	AgentMessage Kind = "agent-message"
 	APIRetry     Kind = "api-retry"
 	StreamError  Kind = "stream-error"
 	Gap          Kind = "gap"

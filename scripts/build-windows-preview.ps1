@@ -4,7 +4,7 @@ param([string]$GoExe = 'go.exe')
 $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') { throw 'Build the preview on Windows.' }
 $compiler = (Get-Command -Name $GoExe -CommandType Application -TotalCount 1).Source
-$version = '0.2.0-rc.1'
+$version = '1.0.0'
 $name = "agent-failure-inspector-$version-windows-amd64"
 $repo = Split-Path -Parent $PSScriptRoot
 $dist = New-Item -ItemType Directory -Force -Path (Join-Path $repo 'dist')
@@ -71,7 +71,30 @@ $hashes = foreach ($file in (@('agent-failure-inspector.exe') + @($files.Keys)))
 }
 Set-Content -LiteralPath (Join-Path $packagePath 'SHA256SUMS.txt') -Value $hashes -Encoding Ascii
 $zip = "$packagePath.zip"
-Compress-Archive -LiteralPath $packagePath -DestinationPath $zip
+$archiveFiles = [string[]](@('agent-failure-inspector.exe', 'SHA256SUMS.txt') + @($files.Keys))
+[Array]::Sort($archiveFiles, [StringComparer]::Ordinal)
+$archiveTime = [DateTimeOffset]::new(1980, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
+$archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($file in $archiveFiles) {
+        $entry = $archive.CreateEntry("$name/$file", [IO.Compression.CompressionLevel]::Optimal)
+        $entry.LastWriteTime = $archiveTime
+        $entry.ExternalAttributes = 0
+        $source = [IO.File]::OpenRead((Join-Path $packagePath $file))
+        try {
+            $destination = $entry.Open()
+            try {
+                $source.CopyTo($destination)
+            } finally {
+                $destination.Dispose()
+            }
+        } finally {
+            $source.Dispose()
+        }
+    }
+} finally {
+    $archive.Dispose()
+}
 $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -LiteralPath "$zip.sha256" -Value "$zipHash  $name.zip" -Encoding Ascii
 Get-Item -LiteralPath $zip

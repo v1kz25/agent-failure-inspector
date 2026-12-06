@@ -50,6 +50,14 @@ func classifyCodexItem(item object, record *Record) {
 	if id == "" || kind == "" {
 		return
 	}
+	if kind == "agent_message" && record.Type == "item.completed" {
+		var text *string
+		if len(item) == 3 && json.Unmarshal(item["text"], &text) == nil && text != nil {
+			record.AgentMessageID = id
+			record.State = Recognized
+		}
+		return
+	}
 	if kind != "command_execution" {
 		record.State = Unknown
 		return

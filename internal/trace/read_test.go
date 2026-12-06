@@ -172,6 +172,27 @@ func TestReadLimitsAndCancellation(t *testing.T) {
 	}
 }
 
+func TestRawCopyRemainsLocalAndRejectedBytesAreUnavailable(t *testing.T) {
+	const canary = "SYNTH_SECRET_RAW_COPY"
+	record := `{"type":"future","data":"` + canary + `"}`
+	parsed, err := Read(t.Context(), strings.NewReader(codexHeader+record+"\n"+`{"invalid":"`+canary), "0.172.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	copy := parsed.RawAt(2)
+	if string(copy) != record || len(parsed.RawAt(3)) != 0 {
+		t.Fatal("solo los registros con encuadre válido deben tener copia local")
+	}
+	clear(copy)
+	if string(parsed.RawAt(2)) != record {
+		t.Fatal("alterar una copia no debe alterar lo que conserva el lector")
+	}
+	metadata, err := json.Marshal(parsed)
+	if err != nil || bytes.Contains(metadata, []byte(canary)) {
+		t.Fatal("los metadatos serializados contienen la fuente")
+	}
+}
+
 type canaryReader struct{}
 
 func (canaryReader) Read([]byte) (int, error) {

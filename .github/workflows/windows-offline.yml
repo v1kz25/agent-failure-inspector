@@ -61,9 +61,13 @@ jobs:
         shell: pwsh
         run: |
           $zip = ./scripts/build-windows-preview.ps1
+          $repeat = ./scripts/build-windows-preview.ps1
           $expected, $name = (Get-Content -LiteralPath "$($zip.FullName).sha256") -split '  ', 2
           if ($name -ne $zip.Name -or (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash -ine $expected) {
             throw 'Unexpected ZIP checksum'
+          }
+          if ($repeat.FullName -eq $zip.FullName -or (Get-FileHash -LiteralPath $repeat.FullName -Algorithm SHA256).Hash -ine $expected) {
+            throw 'Windows ZIP is not reproducible'
           }
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath $env:RUNNER_TEMP
           Push-Location -LiteralPath (Join-Path $env:RUNNER_TEMP $zip.BaseName)
@@ -74,7 +78,7 @@ jobs:
             }
           }
           $binary = './agent-failure-inspector.exe'
-          if ((& $binary version) -ne 'agent-failure-inspector 0.2.0-rc.1' -or $LASTEXITCODE -ne 0) {
+          if ((& $binary version) -ne 'agent-failure-inspector 1.0.0' -or $LASTEXITCODE -ne 0) {
             throw 'Unexpected binary version'
           }
           $left = 'fixtures/codex-ok.jsonl.fixture'
@@ -97,6 +101,11 @@ jobs:
           if ($LASTEXITCODE -ne 3 -or ($output | ConvertFrom-Json).comparison.status -ne 'indeterminate' -or
               $output.Contains('fixture.claude.invalid') -or $output.Contains('SYNTH_SECRET_CLAUDE_OPAQUE')) {
             throw 'Unexpected result for a Claude trace with gaps'
+          }
+          $diagnostic = Join-Path $env:RUNNER_TEMP 'afi-version.stderr'
+          $unsupported = @(& $binary compare --left-version 0.174.0 --right-version 0.172.0 $left $right 2> $diagnostic)
+          if ($LASTEXITCODE -ne 4 -or $unsupported.Count -ne 0 -or (Get-Content -Raw -LiteralPath $diagnostic) -notmatch 'fuera del subconjunto verificado') {
+            throw 'Unexpected fallback for an unsupported producer version'
           }
           Pop-Location
           exit 0

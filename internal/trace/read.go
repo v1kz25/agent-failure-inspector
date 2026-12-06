@@ -18,10 +18,11 @@ import (
 type Format string
 
 const (
-	CodexExec     Format = "codex-exec"
-	ClaudeStream  Format = "claude-stream"
-	codexVersion         = "0.172.0"
-	claudeVersion        = "2.1.332"
+	CodexExec         Format = "codex-exec"
+	ClaudeStream      Format = "claude-stream"
+	codexVersion             = "0.172.0"
+	codexAlphaVersion        = "0.174.0-alpha.17"
+	claudeVersion            = "2.1.332"
 )
 
 type State string
@@ -75,6 +76,7 @@ type Record struct {
 	Type             string      `json:"type,omitempty"`
 	Issue            string      `json:"issue,omitempty"`
 	Command          *Command    `json:"command,omitempty"`
+	AgentMessageID   string      `json:"-"`
 	Tools            []ToolBlock `json:"tools,omitempty"`
 	ResultError      *bool       `json:"resultError,omitempty"`
 	Retry            *APIRetry   `json:"-"`
@@ -163,7 +165,8 @@ func (t *Trace) initialize(format Format, version, declared string) error {
 }
 
 func SupportsVersion(format Format, version string) bool {
-	return (format == CodexExec && version == codexVersion) || (format == ClaudeStream && version == claudeVersion)
+	return (format == CodexExec && (version == codexVersion || version == codexAlphaVersion)) ||
+		(format == ClaudeStream && version == claudeVersion)
 }
 
 func identify(fields object) (Format, string) {
