@@ -11,6 +11,11 @@ const (
 	Indeterminate Status = "indeterminate"
 )
 
+const (
+	ReasonUnalignedOperations = "unaligned-operations"
+	ReasonDifferentOutcome    = "different-outcome"
+)
+
 type Position struct {
 	Left  *normalize.Reference `json:"left,omitempty"`
 	Right *normalize.Reference `json:"right,omitempty"`
@@ -67,7 +72,7 @@ func Compare(left, right normalize.Run) Result {
 		switch x.Kind {
 		case normalize.ToolCall:
 			if current.Left != nil || x.Tool == "" || x.Tool != y.Tool || x.InputKey == nil || y.InputKey == nil || *x.InputKey != *y.InputKey {
-				result.Reason, result.Position = "unaligned-operations", position
+				result.Reason, result.Position = ReasonUnalignedOperations, position
 				return result
 			}
 			current = position
@@ -132,7 +137,7 @@ func sequence(events []normalize.Event) ([]normalize.Event, Retries) {
 			continue
 		case normalize.SessionStart:
 			continue
-		case normalize.ToolUpdate:
+		case normalize.ToolUpdate, normalize.AgentMessage:
 			if !ambiguous(event) {
 				continue
 			}
@@ -167,7 +172,7 @@ func compareResult(a, b normalize.Event) (Status, string) {
 		return Indeterminate, "outcome-unavailable"
 	}
 	if a.Outcome != b.Outcome {
-		return Divergent, "different-outcome"
+		return Divergent, ReasonDifferentOutcome
 	}
 	if (a.ExitCode == nil) != (b.ExitCode == nil) {
 		return Indeterminate, "exit-code-unavailable"
