@@ -21,7 +21,7 @@ go build -trimpath -o bin/agent-failure-inspector.exe ./cmd/agent-failure-inspec
 .\bin\agent-failure-inspector.exe compare --left-version 0.172.0 --right-version 0.172.0 spikes/issue-1/fixtures/codex-ok.jsonl.fixture spikes/issue-1/fixtures/codex-retry.jsonl.fixture
 ```
 
-El ejemplo escribe un informe JSON y devuelve `1` porque se observa una divergencia. Los informes pueden generarse en Markdown con `--format markdown`. La [guía de desarrollo](docs/DEVELOPMENT.md#uso-de-la-cli) describe formatos, códigos y límites.
+El ejemplo escribe un informe JSON y devuelve `1` porque se observa una divergencia. Los informes pueden generarse en Markdown con `--format markdown`. El [contrato de la CLI](docs/CLI-CONTRACT.md) describe los comandos, los códigos de salida y el esquema JSON.
 
 El ZIP portátil para Windows 11 x64 y su suma SHA-256 se distribuyen en las [versiones de GitHub](https://github.com/v1kz25/agent-failure-inspector/releases). La [guía de la vista previa para Windows](docs/WINDOWS-PREVIEW.md) explica cómo comprobarlo y probarlo con ejemplos sintéticos. El [procedimiento local de compilación](docs/DEVELOPMENT.md#candidato-local-para-windows) genera el mismo tipo de paquete.
 
