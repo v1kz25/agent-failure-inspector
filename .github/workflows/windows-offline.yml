@@ -78,7 +78,7 @@ jobs:
             }
           }
           $binary = './agent-failure-inspector.exe'
-          if ((& $binary version) -ne 'agent-failure-inspector 0.2.0-rc.1' -or $LASTEXITCODE -ne 0) {
+          if ((& $binary version) -ne 'agent-failure-inspector 1.0.0' -or $LASTEXITCODE -ne 0) {
             throw 'Unexpected binary version'
           }
           $left = 'fixtures/codex-ok.jsonl.fixture'
