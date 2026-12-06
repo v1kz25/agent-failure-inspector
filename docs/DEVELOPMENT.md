@@ -117,6 +117,8 @@ En Windows 11 con Go `1.27.4` pasaron `go test -count=1 ./...`, `go vet ./...` y
 
 ## CI y pruebas de seguridad
 
+La [verificación de privacidad y límites](PRIVACY-VERIFICATION.md) describe la cobertura de las pruebas por superficie y las limitaciones de las exportaciones.
+
 El [issue #11](https://github.com/v1kz25/agent-failure-inspector/issues/11) configura un runner estándar `windows-2025` para el repositorio público, con las acciones MIT de checkout y Go fijadas por commit. El job verifica la visibilidad antes de solicitar el runner. Las pruebas, el análisis con `go vet` y el smoke se ejecutan sin proveedor de modelos, credenciales de agentes ni descargas del módulo. La preparación de la VM obtiene el código y el SDK. El workflow usa permisos de lectura, telemetría de Go desactivada y ningún artefacto publicado. [Coste de runners estándar en repositorios públicos](https://docs.github.com/en/actions/concepts/billing-and-usage).
 
 El fuzzing de `FuzzTraceToReport` usa semillas sintéticas de las dos fuentes y comprueba límites, orden, inmutabilidad y salida sin canarios. En CI se limita a cinco segundos de fuzzing, dos trabajadores, un timeout de 90 segundos y un objetivo de memoria de 256 MiB para el runtime de Go. El objetivo de memoria es orientativo. Los límites de importación efectivos siguen siendo 1 MiB, 10 000 líneas, 64 KiB por línea y profundidad 32.
