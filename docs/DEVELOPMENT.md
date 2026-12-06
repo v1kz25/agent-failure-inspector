@@ -101,6 +101,8 @@ El [issue #15](https://github.com/v1kz25/agent-failure-inspector/issues/15) aña
 
 El [issue #10](https://github.com/v1kz25/agent-failure-inspector/issues/10) integra los lectores, el modelo y los informes. `help` muestra el uso y `version` identifica las compilaciones de desarrollo como `dev`. La [prueba del README](../README.md#cli-local) usa archivos sintéticos. Coloca las opciones antes de las dos rutas. Codex requiere `--left-version` o `--right-version` en el lado correspondiente. El lector de Claude usa la versión de su cabecera.
 
+El [contrato público de la CLI y JSON](CLI-CONTRACT.md) fija la interpretación de los campos, los códigos de salida y la política de migración del [issue #18](https://github.com/v1kz25/agent-failure-inspector/issues/18).
+
 `compare` escribe el informe UTF-8 en stdout. Los diagnósticos operativos se envían a stderr sin los argumentos o contenido de entrada. En Windows se aceptan archivos regulares en unidades locales y se rechazan unidades remotas, rutas UNC, dispositivos, flujos alternativos y enlaces o puntos de reanálisis de la ruta. Los archivos se abren en modo de lectura. Los límites de tamaño y profundidad son los de los adaptadores. La comparación entre familias distintas conserva la incertidumbre documentada.
 
 | Código de `compare` | Significado |
