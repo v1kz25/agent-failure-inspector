@@ -2,12 +2,12 @@
 
 ## Estado
 
-El [spike de formatos de trazas](TRACE-FORMATS-SPIKE.md) contiene una prueba de concepto aislada. El núcleo Go inicial del [issue #3](https://github.com/v1kz25/agent-failure-inspector/issues/3) incluye una CLI de comprobación de fixtures. El módulo usa la biblioteca estándar y declara la serie Go 1.27, verificada con Go `1.27.4` en Windows 11 26H2 x64. [Distribución oficial para Windows](https://go.dev/dl/) · [Licencia de Go](https://go.dev/LICENSE).
+La [v1.0.0 estable](https://github.com/v1kz25/agent-failure-inspector/releases/tag/v1.0.0) está publicada y sincronizada a develop. El contenido siguiente conserva la evolución por issues; las verificaciones antiguas no amplían la matriz actual de formatos. El [spike de formatos de trazas](TRACE-FORMATS-SPIKE.md) contiene una prueba de concepto aislada. El núcleo Go inicial del [issue #3](https://github.com/v1kz25/agent-failure-inspector/issues/3) incluye una CLI de comprobación de fixtures. El módulo usa la biblioteca estándar y declara la serie Go 1.27, verificada con Go `1.27.4` en Windows 11 26H2 x64. [Distribución oficial para Windows](https://go.dev/dl/) · [Licencia de Go](https://go.dev/LICENSE).
 
-## Entorno propuesto
+## Entorno actual
 
 - Windows 11; Git, GitHub CLI (`gh`), Codex en desktop/VS Code/CLI.
-- Stack en evaluación: Go + SQLite + TypeScript (interfaz web local sólo si el spike lo valida).
+- v1.0.0 publicada: CLI Go con biblioteca estándar; sin SQLite, TypeScript ni interfaz web. Go 1.27.4 verificado, con módulo de serie 1.27.
 - Sin hosting, cuentas de servicios comerciales, API keys ni infraestructura de pago.
 
 ## Flujo de trabajo
